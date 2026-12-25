@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ClearDay — Personal To-Do, Milestones &amp; Completed Log</title>
+  <title>Daily Event Tracker — Personal Command Centre</title>
 
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Manrope (Headings/Stats) & DM Sans (Body/UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,7 +18,16 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#6561cf',
+              hover: '#5551bc',
+              light: '#f0efff',
+              dark: '#7c78e8',
+            },
           },
         },
       },
@@ -26,6 +35,73 @@
   </script>
 
   <style>
+    :root {
+      --paper: #fbfbfc;
+      --panel: #ffffff;
+      --line: #ececf0;
+      --ink: #20242f;
+      --muted: #6e7485;
+      --brand: #6561cf;
+      --brand-hover: #5551bc;
+      --lav: #f0efff;
+      --shadow: 0 8px 30px rgba(31, 35, 50, 0.035);
+      --cat-prof-bg: #EEF0FC;
+      --cat-acad-bg: #F8F1E6;
+      --cat-pers-bg: #E8F5F0;
+      --cat-rec-bg: #F7EDF3;
+    }
+
+    .dark {
+      --paper: #0f1117;
+      --panel: #171a23;
+      --line: #262a38;
+      --ink: #f1f3f9;
+      --muted: #9aa0b4;
+      --brand: #7c78e8;
+      --brand-hover: #6c68db;
+      --lav: rgba(124, 120, 232, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      --cat-prof-bg: rgba(100, 119, 216, 0.16);
+      --cat-acad-bg: rgba(183, 131, 59, 0.16);
+      --cat-pers-bg: rgba(36, 151, 123, 0.16);
+      --cat-rec-bg: rgba(179, 110, 154, 0.16);
+    }
+
+    html, body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', system-ui, sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Manrope', system-ui, sans-serif;
+    }
+
+    .life-panel {
+      background-color: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .life-border {
+      border-color: var(--line);
+    }
+
+    .text-ink { color: var(--ink); }
+    .text-muted { color: var(--muted); }
+
+    /* Decorative Orbit Art for Gentle Reminder Card */
+    .focus-orbit {
+      position: absolute;
+      border: 1px solid rgba(101, 97, 207, 0.22);
+      border-radius: 50%;
+      transform: rotate(-23deg);
+    }
+    .dark .focus-orbit {
+      border-color: rgba(124, 120, 232, 0.28);
+    }
+
+    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -34,286 +110,249 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
+      background: rgba(148, 163, 184, 0.35);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.5);
+      background: rgba(148, 163, 184, 0.55);
     }
     .pb-safe {
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen transition-colors duration-200 selection:bg-indigo-500/20">
+<body class="min-h-screen transition-colors duration-200 selection:bg-brand/20">
 
   <div class="flex min-h-screen">
 
-    <!-- DESKTOP SIDEBAR (240px) -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900/95 border-r border-slate-200/80 dark:border-slate-800/80 z-30">
-      <!-- Brand -->
-      <div class="flex items-center justify-between px-5 h-16 border-b border-slate-100 dark:border-slate-800/80">
-        <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-white flex items-center justify-center text-white dark:text-slate-900 shadow-xs">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="mobile-sidebar-scrim" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- SIDEBAR (272px Desktop, Slide-Out Drawer on Mobile) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-[272px] bg-[var(--panel)] border-r border-[var(--line)] flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between px-5 h-[68px] border-b border-[var(--line)] shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#6561cf] dark:bg-[#7c78e8] flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
           </div>
-          <span class="font-semibold text-[15px] tracking-tight text-slate-900 dark:text-white">ClearDay</span>
+          <span class="font-display font-extrabold text-[17px] tracking-tight text-ink truncate">Daily Event Tracker</span>
         </div>
-        <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-          </svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-muted hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
       <!-- Navigation -->
-      <nav class="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
-        <!-- Smart Views -->
-        <div class="space-y-0.5">
-          <button data-view="focus" class="sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-            <span class="flex items-center gap-2.5">
-              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-              </svg>
-              Focus (3 Days)
-            </span>
-            <span id="count-focus" class="text-xs font-medium text-slate-400">0</span>
-          </button>
-
-          <button data-view="all" class="sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-            <span class="flex items-center gap-2.5">
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
-              </svg>
-              All Tasks
-            </span>
-            <span id="count-all" class="text-xs font-medium text-slate-400">0</span>
-          </button>
-        </div>
-
-        <!-- 4 Color-Coded Categories -->
+      <nav class="flex-1 px-4 py-6 space-y-7 overflow-y-auto">
+        <!-- WORKSPACE -->
         <div>
-          <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Lists</p>
-          <div class="space-y-0.5">
-            <button data-view="cat:professional" class="sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-              <span class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
-                Professional
+          <p class="px-3 mb-2.5 text-[11px] font-bold uppercase tracking-[1.2px] text-muted/80">Workspace</p>
+          <div class="space-y-1">
+            <button data-view="overview" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-colors">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                </svg>
+                Overview
               </span>
-              <span id="count-professional" class="text-xs font-medium text-slate-400">0</span>
             </button>
-            <button data-view="cat:academic" class="sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-              <span class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
-                Academic
+
+            <button data-view="tasks" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-colors">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Focus &amp; Tasks
               </span>
-              <span id="count-academic" class="text-xs font-medium text-slate-400">0</span>
+              <span id="count-tasks" class="text-[12px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--paper)] border border-[var(--line)] text-muted">0</span>
             </button>
-            <button data-view="cat:personal" class="sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-              <span class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                Personal
+
+            <button data-view="milestones" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-colors">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5" />
+                </svg>
+                Milestones
               </span>
-              <span id="count-personal" class="text-xs font-medium text-slate-400">0</span>
+              <span id="count-milestones" class="text-[12px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--paper)] border border-[var(--line)] text-muted">0</span>
             </button>
-            <button data-view="cat:recreation" class="sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-              <span class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                Recreation / Social
+
+            <button data-view="log" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-colors">
+              <span class="flex items-center gap-3">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Completed Log
               </span>
-              <span id="count-recreation" class="text-xs font-medium text-slate-400">0</span>
+              <span id="count-log" class="text-[12px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--paper)] border border-[var(--line)] text-muted">0</span>
             </button>
           </div>
         </div>
 
-        <!-- Big Picture & Log -->
+        <!-- YOUR LIFE (4 Categories) -->
         <div>
-          <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Horizon &amp; Wins</p>
-          <div class="space-y-0.5">
-            <button data-view="milestones" class="sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-              <span class="flex items-center gap-2.5">
-                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5" />
-                </svg>
-                Big Milestones
+          <p class="px-3 mb-2.5 text-[11px] font-bold uppercase tracking-[1.2px] text-muted/80">Your Life</p>
+          <div class="space-y-1">
+            <button data-view="cat:professional" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-colors">
+              <span class="flex items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#6477D8"></span>
+                Professional
               </span>
-              <span id="count-milestones" class="text-xs font-medium text-slate-400">0</span>
+              <span id="count-professional" class="text-[12px] font-medium text-muted">0</span>
             </button>
-
-            <button data-view="log" class="sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors">
-              <span class="flex items-center gap-2.5">
-                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Completed Log
+            <button data-view="cat:academic" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-colors">
+              <span class="flex items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#B7833B"></span>
+                Academic
               </span>
-              <span id="count-log" class="text-xs font-medium text-slate-400">0</span>
+              <span id="count-academic" class="text-[12px] font-medium text-muted">0</span>
+            </button>
+            <button data-view="cat:personal" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-colors">
+              <span class="flex items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#24977B"></span>
+                Personal
+              </span>
+              <span id="count-personal" class="text-[12px] font-medium text-muted">0</span>
+            </button>
+            <button data-view="cat:recreation" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-colors">
+              <span class="flex items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#B36E9A"></span>
+                Recreation / Social
+              </span>
+              <span id="count-recreation" class="text-[12px] font-medium text-muted">0</span>
             </button>
           </div>
         </div>
       </nav>
 
-      <!-- Sync & Backup Footer -->
-      <div class="p-3 border-t border-slate-100 dark:border-slate-800/80">
-        <button onclick="openSyncModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 transition-colors">
-          <span class="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <!-- Sidebar Bottom: Quote Card & Sync -->
+      <div class="p-4 space-y-3 border-t border-[var(--line)] shrink-0">
+        <!-- LifeOS Quote Card -->
+        <div class="rounded-xl p-4 bg-[#f8f7ff] dark:bg-[#7c78e8]/10 border border-[#efedfb] dark:border-[#7c78e8]/20">
+          <svg class="w-4 h-4 text-[#6561cf] dark:text-[#9c98f0]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          <p class="font-display font-bold text-[13.5px] text-ink mt-2.5 leading-snug">Make room for what matters.</p>
+          <span class="block text-[12px] text-muted mt-0.5">Small steps add up.</span>
+        </div>
+
+        <!-- Sync & Backup Button -->
+        <button onclick="openSyncModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[var(--paper)] hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-[var(--line)] transition-colors">
+          <span class="flex items-center gap-2.5 text-[13px] font-semibold text-ink">
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
             </svg>
             Sync &amp; Backup
           </span>
           <span class="flex items-center gap-1.5">
-            <span class="sync-dot w-2 h-2 rounded-full bg-slate-400"></span>
-            <span class="sync-label text-[11px] font-medium text-slate-400">Local</span>
+            <span class="sync-dot w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="sync-label text-[12px] font-semibold text-muted">Local</span>
           </span>
         </button>
       </div>
     </aside>
 
-    <!-- MAIN WORKSPACE -->
-    <div class="flex-1 lg:pl-60 flex flex-col min-w-0 pb-24 lg:pb-12">
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 lg:pl-[272px] flex flex-col min-w-0 pb-24 lg:pb-10">
 
-      <!-- Mobile Sticky Header -->
-      <header class="lg:hidden sticky top-0 z-20 h-14 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70 px-4 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-6 h-6 rounded-md bg-slate-900 dark:bg-white flex items-center justify-center text-white dark:text-slate-900">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+      <!-- STICKY TOPBAR (68px) -->
+      <header class="sticky top-0 z-20 h-[68px] bg-[var(--panel)]/85 backdrop-blur-md border-b border-[var(--line)] px-4 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Mobile Hamburger -->
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-[var(--line)] text-muted hover:text-ink transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
             </svg>
+          </button>
+          <!-- Breadcrumb -->
+          <div class="flex items-center gap-2 text-[14px] text-muted truncate">
+            <span class="hidden sm:inline">Workspace</span>
+            <span class="hidden sm:inline text-muted/50">/</span>
+            <strong id="topbar-breadcrumb" class="font-semibold text-ink truncate">Overview</strong>
           </div>
-          <span class="font-semibold text-sm text-slate-900 dark:text-white">ClearDay</span>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button onclick="openSyncModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-900 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <span class="sync-dot w-2 h-2 rounded-full bg-slate-400"></span>
-            <span class="sync-label">Local</span>
+        <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <!-- Sync Status Pill -->
+          <button onclick="openSyncModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] hover:border-[#6561cf]/40 text-[12.5px] font-medium text-muted transition-colors">
+            <span class="sync-dot w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="sync-label hidden sm:inline">Local</span>
           </button>
-          <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900">
-            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-muted hover:text-ink transition-colors">
+            <svg class="w-[18px] h-[18px] hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
             </svg>
-            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-[18px] h-[18px] block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
             </svg>
+          </button>
+
+          <!-- Quick New Task CTA -->
+          <button onclick="focusQuickAdd()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6561cf] hover:bg-[#5551bc] dark:bg-[#7c78e8] dark:hover:bg-[#6c68db] text-white text-[13.5px] font-semibold shadow-sm shadow-[#6561cf]/20 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span class="hidden sm:inline">New Task</span>
           </button>
         </div>
       </header>
 
-      <!-- Main Centered Container -->
-      <main class="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-10 space-y-6">
-
-        <!-- View Header -->
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h1 id="view-title" class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Focus</h1>
-            <p id="view-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Today and the next 3 days</p>
-          </div>
-          <div id="header-right-slot" class="flex items-center gap-2"></div>
-        </div>
+      <!-- MAIN WORKSPACE CONTAINER -->
+      <main class="w-full max-w-[1340px] mx-auto px-5 sm:px-8 lg:px-10 py-8 flex-1 flex flex-col">
 
         <!-- Sample Data Banner -->
-        <div id="sample-banner" class="hidden flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/60 dark:border-indigo-500/20 text-xs text-indigo-800 dark:text-indigo-200">
+        <div id="sample-banner" class="hidden mb-6 flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-[#f0efff] dark:bg-[#7c78e8]/15 border border-[#6561cf]/20 text-[14px] text-[#45419c] dark:text-[#c7c5ff]">
           <span>Exploring with starter data? Clear it anytime to start fresh.</span>
-          <button onclick="clearSampleData()" class="shrink-0 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Clear Sample Data</button>
-        </div>
-
-        <!-- PERSISTENT QUICK-ADD BAR (Shown on Focus, All Tasks, and Category views) -->
-        <div id="quick-add-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs focus-within:ring-2 focus-within:ring-indigo-500/25 focus-within:border-indigo-400 dark:focus-within:border-indigo-500/60 transition-all">
-          <form id="quick-add-form" class="p-3 sm:p-4 space-y-3">
-            <div class="flex items-center gap-3">
-              <div class="w-5 h-5 rounded-full border-2 border-dashed border-slate-300 dark:border-slate-600 shrink-0"></div>
-              <input id="qa-title" type="text" autocomplete="off" placeholder="Add a task... (Press Enter)" class="flex-1 bg-transparent text-sm sm:text-[15px] font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none" />
-              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold transition-colors shrink-0">
-                Add
-              </button>
-            </div>
-
-            <!-- Compact Inline Controls -->
-            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-              <select id="qa-category" class="px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
-                <option value="professional">● Professional</option>
-                <option value="academic">● Academic</option>
-                <option value="personal">● Personal</option>
-                <option value="recreation">● Recreation / Social</option>
-              </select>
-
-              <!-- 1-Tap Date Chips -->
-              <div class="flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800 rounded-lg p-0.5">
-                <button type="button" data-qa-date="today" class="qa-date-btn px-2 py-0.5 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors">Today</button>
-                <button type="button" data-qa-date="tomorrow" class="qa-date-btn px-2 py-0.5 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors">Tomorrow</button>
-                <button type="button" data-qa-date="3days" class="qa-date-btn px-2 py-0.5 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors">+3d</button>
-                <button type="button" data-qa-date="7days" class="qa-date-btn px-2 py-0.5 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition-colors">+7d</button>
-                <input id="qa-date" type="date" title="Custom date" class="bg-transparent text-[11px] font-medium text-slate-600 dark:text-slate-300 px-1.5 py-0.5 focus:outline-none w-28" />
-              </div>
-
-              <!-- Optional Goal Toggle -->
-              <button type="button" id="qa-goal-toggle" onclick="toggleQuickAddGoal()" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                </svg>
-                Goal
-              </button>
-            </div>
-
-            <!-- Optional Goal Target Inputs -->
-            <div id="qa-goal-fields" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
-              <span class="text-slate-500 dark:text-slate-400 font-medium">Target:</span>
-              <input id="qa-target" type="number" min="1" value="5" class="w-16 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-              <input id="qa-unit" type="text" placeholder="chapters, km, hrs" value="chapters" class="w-36 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-            </div>
-          </form>
-        </div>
-
-        <!-- ALL TASKS FILTER BAR (Shown only in All Tasks view) -->
-        <div id="all-tasks-controls" class="hidden space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <!-- Category Filter Chips -->
-            <div class="flex flex-wrap items-center gap-1.5" id="all-cat-chips"></div>
-            <!-- Sort Dropdown -->
-            <select id="all-sort-select" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 focus:outline-none">
-              <option value="dueDate">Sort: Due Date</option>
-              <option value="priority">Sort: Priority</option>
-              <option value="newest">Sort: Newest</option>
-            </select>
-          </div>
+          <button onclick="clearSampleData()" class="font-bold text-[#6561cf] dark:text-[#a8a4ff] hover:underline">Clear Sample Data</button>
         </div>
 
         <!-- DYNAMIC VIEW CONTENT -->
-        <div id="main-content" class="space-y-6"></div>
+        <div id="main-content" class="flex-1 space-y-7"></div>
 
+        <!-- FOOTER -->
+        <footer class="mt-12 pt-5 border-t border-[var(--line)] flex flex-col sm:flex-row items-center justify-between gap-2 text-[13px] text-muted">
+          <span><strong class="font-semibold text-ink">Daily Event Tracker</strong> &middot; Your personal command centre</span>
+          <span class="flex items-center gap-1.5">
+            Built for a life in progress
+            <svg class="w-3.5 h-3.5 text-[#B36E9A]" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+            </svg>
+          </span>
+        </footer>
       </main>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION (Focus, Lists, Milestones, Log) -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800/80 pb-safe">
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--panel)]/95 backdrop-blur-md border-t border-[var(--line)] pb-safe">
       <div class="flex items-center justify-around h-16 px-2">
-        <button data-mobile-view="focus" class="mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1 text-[11px] font-medium">
+        <button data-mobile-view="overview" class="mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1.5 text-[12px] font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
           </svg>
-          Focus
+          Overview
         </button>
-        <button onclick="openMobileListsSheet()" id="mobile-tab-lists" class="mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <button data-mobile-view="tasks" class="mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1.5 text-[12px] font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Lists
+          Tasks
         </button>
-        <button data-mobile-view="milestones" class="mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1 text-[11px] font-medium">
+        <button data-mobile-view="milestones" class="mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1.5 text-[12px] font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5" />
           </svg>
           Milestones
         </button>
-        <button data-mobile-view="log" class="mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1 text-[11px] font-medium">
+        <button data-mobile-view="log" class="mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1.5 text-[12px] font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Log
         </button>
@@ -321,58 +360,30 @@
     </nav>
   </div>
 
-  <!-- MOBILE LISTS BOTTOM SHEET -->
-  <div id="mobile-lists-sheet" class="fixed inset-0 z-50 hidden items-end bg-slate-950/50 backdrop-blur-xs">
-    <div class="w-full bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-800 p-5 pb-8 space-y-4">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto"></div>
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Lists</h3>
-        <button onclick="closeOverlay('mobile-lists-sheet')" class="text-xs font-medium text-slate-400">Close</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="selectMobileView('all')" class="col-span-2 flex items-center gap-2.5 p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium text-slate-800 dark:text-slate-100">
-          <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> All Active Tasks
-        </button>
-        <button onclick="selectMobileView('cat:professional')" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-sm font-medium text-slate-800 dark:text-slate-100">
-          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Professional
-        </button>
-        <button onclick="selectMobileView('cat:academic')" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-sm font-medium text-slate-800 dark:text-slate-100">
-          <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Academic
-        </button>
-        <button onclick="selectMobileView('cat:personal')" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-sm font-medium text-slate-800 dark:text-slate-100">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Personal
-        </button>
-        <button onclick="selectMobileView('cat:recreation')" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-sm font-medium text-slate-800 dark:text-slate-100">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Recreation / Social
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TASK DETAIL DRAWER (Slide-over on Desktop, Bottom Sheet on Mobile) -->
-  <div id="task-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/50 backdrop-blur-xs flex items-end lg:items-stretch lg:justify-end">
-    <div class="w-full lg:w-[440px] max-h-[92vh] lg:max-h-full bg-white dark:bg-slate-900 rounded-t-3xl lg:rounded-none lg:border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <button id="td-complete-btn" onclick="toggleDrawerTaskComplete()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors"></button>
-        <button onclick="closeOverlay('task-drawer')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+  <!-- TASK DETAIL DRAWER (480px Desktop Slide-Over, Bottom Sheet on Mobile) -->
+  <div id="task-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/45 backdrop-blur-xs flex items-end lg:items-stretch lg:justify-end">
+    <div class="w-full lg:w-[480px] max-h-[92vh] lg:max-h-full bg-[var(--panel)] rounded-t-3xl lg:rounded-none lg:border-l border-[var(--line)] shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--line)]">
+        <button id="td-complete-btn" onclick="toggleDrawerTaskComplete()" class="px-3.5 py-2 rounded-xl text-[13.5px] font-semibold border transition-colors"></button>
+        <button onclick="closeOverlay('task-drawer')" class="p-2 rounded-xl text-muted hover:text-ink hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div class="p-5 space-y-5 overflow-y-auto flex-1">
-        <input id="td-title" type="text" placeholder="Task title" class="w-full bg-transparent text-lg font-semibold text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-1" />
+      <div class="p-6 space-y-5 overflow-y-auto flex-1">
+        <input id="td-title" type="text" placeholder="Task title" class="w-full bg-transparent font-display text-[20px] font-bold text-ink focus:outline-none border-b border-transparent focus:border-[#6561cf] pb-1.5" />
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Notes</label>
-          <textarea id="td-notes" rows="3" placeholder="Add context, links, or completion reflection..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none"></textarea>
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-2">Notes</label>
+          <textarea id="td-notes" rows="3" placeholder="Add context, links, or completion reflection..." class="w-full px-4 py-3 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14.5px] text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30 resize-none"></textarea>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Category</label>
-            <select id="td-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none">
+            <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-2">Life Area</label>
+            <select id="td-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14.5px] text-ink focus:outline-none">
               <option value="professional">Professional</option>
               <option value="academic">Academic</option>
               <option value="personal">Personal</option>
@@ -380,8 +391,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Priority</label>
-            <select id="td-priority" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none">
+            <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-2">Priority</label>
+            <select id="td-priority" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14.5px] text-ink focus:outline-none">
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
@@ -390,85 +401,85 @@
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Due Date</label>
-            <button type="button" onclick="document.getElementById('td-date').value=''" class="text-[11px] text-slate-400 hover:text-rose-500">Clear</button>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-[12px] font-bold uppercase tracking-wider text-muted">Due Date</label>
+            <button type="button" onclick="document.getElementById('td-date').value=''" class="text-[12.5px] font-medium text-muted hover:text-rose-500">Clear</button>
           </div>
-          <div class="flex flex-wrap gap-1.5 mb-2">
-            <button type="button" onclick="document.getElementById('td-date').value=offsetDateISO(0)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">Today</button>
-            <button type="button" onclick="document.getElementById('td-date').value=offsetDateISO(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">Tomorrow</button>
-            <button type="button" onclick="document.getElementById('td-date').value=offsetDateISO(3)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">+3d</button>
-            <button type="button" onclick="document.getElementById('td-date').value=offsetDateISO(7)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">+7d</button>
+          <div class="flex flex-wrap gap-2 mb-2.5">
+            <button type="button" onclick="document.getElementById('td-date').value=offsetDateISO(0)" class="px-3 py-1.5 rounded-lg bg-[var(--paper)] border border-[var(--line)] text-[13px] font-medium text-ink hover:border-[#6561cf]">Today</button>
+            <button type="button" onclick="document.getElementById('td-date').value=offsetDateISO(1)" class="px-3 py-1.5 rounded-lg bg-[var(--paper)] border border-[var(--line)] text-[13px] font-medium text-ink hover:border-[#6561cf]">Tomorrow</button>
+            <button type="button" onclick="document.getElementById('td-date').value=offsetDateISO(3)" class="px-3 py-1.5 rounded-lg bg-[var(--paper)] border border-[var(--line)] text-[13px] font-medium text-ink hover:border-[#6561cf]">+3d</button>
+            <button type="button" onclick="document.getElementById('td-date').value=offsetDateISO(7)" class="px-3 py-1.5 rounded-lg bg-[var(--paper)] border border-[var(--line)] text-[13px] font-medium text-ink hover:border-[#6561cf]">+7d</button>
           </div>
-          <input id="td-date" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none" />
+          <input id="td-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14.5px] text-ink focus:outline-none" />
         </div>
 
         <!-- Measurable Goal Section -->
-        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
+        <div class="p-4 rounded-2xl bg-[var(--paper)] border border-[var(--line)] space-y-3">
           <label class="flex items-center justify-between cursor-pointer">
-            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Measurable Goal Progress</span>
-            <input id="td-is-goal" type="checkbox" onchange="document.getElementById('td-goal-inputs').classList.toggle('hidden', !this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/30" />
+            <span class="text-[14px] font-semibold text-ink">Measurable Goal Progress</span>
+            <input id="td-is-goal" type="checkbox" onchange="document.getElementById('td-goal-inputs').classList.toggle('hidden', !this.checked)" class="w-4 h-4 rounded border-slate-300 text-[#6561cf] focus:ring-[#6561cf]/30" />
           </label>
-          <div id="td-goal-inputs" class="hidden grid grid-cols-3 gap-2 pt-1">
+          <div id="td-goal-inputs" class="hidden grid grid-cols-3 gap-3 pt-1">
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Current</label>
-              <input id="td-current" type="number" min="0" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <label class="block text-[12px] text-muted mb-1">Current</label>
+              <input id="td-current" type="number" min="0" class="w-full px-3 py-2 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-[14px] text-ink" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Target</label>
-              <input id="td-target" type="number" min="1" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <label class="block text-[12px] text-muted mb-1">Target</label>
+              <input id="td-target" type="number" min="1" class="w-full px-3 py-2 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-[14px] text-ink" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Unit</label>
-              <input id="td-unit" type="text" placeholder="chapters, km" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+              <label class="block text-[12px] text-muted mb-1">Unit</label>
+              <input id="td-unit" type="text" placeholder="chapters, km" class="w-full px-3 py-2 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-[14px] text-ink" />
             </div>
           </div>
         </div>
 
         <!-- Subtasks -->
-        <div class="space-y-2.5">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Subtasks</label>
+        <div class="space-y-3">
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-muted">Subtasks</label>
           <div class="flex gap-2">
-            <input id="td-subtask-input" type="text" placeholder="Add a subtask and press Enter..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-            <button type="button" onclick="addTaskDrawerSubtask()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-sm font-semibold">+</button>
+            <input id="td-subtask-input" type="text" placeholder="Add a subtask and press Enter..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30" />
+            <button type="button" onclick="addTaskDrawerSubtask()" class="px-4 py-2.5 rounded-xl bg-[var(--lav)] text-[#6561cf] dark:text-[#b4b1ff] font-bold text-[16px]">+</button>
           </div>
-          <ul id="td-subtasks-list" class="space-y-1.5"></ul>
+          <ul id="td-subtasks-list" class="space-y-2"></ul>
         </div>
       </div>
 
-      <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900">
+      <div class="px-6 py-4 border-t border-[var(--line)] flex items-center justify-between bg-[var(--paper)]">
         <div id="td-delete-area">
-          <button onclick="confirmTaskDeletePrompt()" class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">Delete Task</button>
+          <button onclick="confirmTaskDeletePrompt()" class="text-[13.5px] font-semibold text-rose-600 dark:text-rose-400 hover:underline">Delete Task</button>
         </div>
-        <button onclick="saveTaskDrawer()" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity">
+        <button onclick="saveTaskDrawer()" class="px-6 py-2.5 rounded-xl bg-[#6561cf] hover:bg-[#5551bc] text-white text-[14px] font-semibold transition-colors">
           Save Changes
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MILESTONE DRAWER (Add / Edit Big Picture Milestone) -->
-  <div id="milestone-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/50 backdrop-blur-xs flex items-end lg:items-stretch lg:justify-end">
-    <div class="w-full lg:w-[440px] max-h-[92vh] lg:max-h-full bg-white dark:bg-slate-900 rounded-t-3xl lg:rounded-none lg:border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h3 id="md-heading" class="text-sm font-semibold text-slate-900 dark:text-white">New Big Picture Milestone</h3>
-        <button onclick="closeOverlay('milestone-drawer')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+  <!-- MILESTONE DRAWER (480px Desktop Slide-Over, Bottom Sheet on Mobile) -->
+  <div id="milestone-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/45 backdrop-blur-xs flex items-end lg:items-stretch lg:justify-end">
+    <div class="w-full lg:w-[480px] max-h-[92vh] lg:max-h-full bg-[var(--panel)] rounded-t-3xl lg:rounded-none lg:border-l border-[var(--line)] shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--line)]">
+        <h3 id="md-heading" class="font-display text-[17px] font-bold text-ink">New Big Picture Milestone</h3>
+        <button onclick="closeOverlay('milestone-drawer')" class="p-2 rounded-xl text-muted hover:text-ink hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div class="p-5 space-y-5 overflow-y-auto flex-1">
+      <div class="p-6 space-y-5 overflow-y-auto flex-1">
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Milestone Title *</label>
-          <input id="md-title" type="text" placeholder="e.g., Starting a New Job, Shifting Cities..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-2">Milestone Title *</label>
+          <input id="md-title" type="text" placeholder="e.g., Starting a New Job, Shifting Cities..." class="w-full px-4 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[15px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30" />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Category</label>
-            <select id="md-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none">
+            <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-2">Life Area</label>
+            <select id="md-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14.5px] text-ink focus:outline-none">
               <option value="professional">Professional</option>
               <option value="academic">Academic</option>
               <option value="personal">Personal</option>
@@ -476,8 +487,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Status</label>
-            <select id="md-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none">
+            <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-2">Status</label>
+            <select id="md-status" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14.5px] text-ink focus:outline-none">
               <option value="planned">Planned</option>
               <option value="active">In Progress</option>
               <option value="achieved">Achieved</option>
@@ -486,29 +497,29 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Target Timeframe</label>
-          <input id="md-timeframe" type="text" placeholder="e.g., Q3 2026, Oct 2026, or 2026-10-15" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-2">Target Timeframe</label>
+          <input id="md-timeframe" type="text" placeholder="e.g., Q1 2027, Mid 2027, or 2027-03-15" class="w-full px-4 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14.5px] text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Details &amp; Notes</label>
-          <textarea id="md-notes" rows="3" placeholder="Vision, key considerations, or reflections..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none"></textarea>
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-2">Details &amp; Notes</label>
+          <textarea id="md-notes" rows="3" placeholder="Vision, key considerations, or reflections..." class="w-full px-4 py-3 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14.5px] text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30 resize-none"></textarea>
         </div>
 
         <!-- Key Checkpoints -->
-        <div class="space-y-2.5">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Key Checkpoints / Sub-steps</label>
+        <div class="space-y-3">
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-muted">Key Checkpoints / Sub-steps</label>
           <div class="flex gap-2">
-            <input id="md-cp-input" type="text" placeholder="Add a checkpoint and press Enter..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-            <button type="button" onclick="addMilestoneDrawerCheckpoint()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-sm font-semibold">+</button>
+            <input id="md-cp-input" type="text" placeholder="Add a checkpoint and press Enter..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30" />
+            <button type="button" onclick="addMilestoneDrawerCheckpoint()" class="px-4 py-2.5 rounded-xl bg-[var(--lav)] text-[#6561cf] dark:text-[#b4b1ff] font-bold text-[16px]">+</button>
           </div>
-          <ul id="md-cp-list" class="space-y-1.5"></ul>
+          <ul id="md-cp-list" class="space-y-2"></ul>
         </div>
       </div>
 
-      <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900">
+      <div class="px-6 py-4 border-t border-[var(--line)] flex items-center justify-between bg-[var(--paper)]">
         <div id="md-delete-area"></div>
-        <button onclick="saveMilestoneDrawer()" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity">
+        <button onclick="saveMilestoneDrawer()" class="px-6 py-2.5 rounded-xl bg-[#6561cf] hover:bg-[#5551bc] text-white text-[14px] font-semibold transition-colors">
           Save Milestone
         </button>
       </div>
@@ -516,75 +527,74 @@
   </div>
 
   <!-- SYNC & BACKUP MODAL -->
-  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <div class="flex items-center gap-2">
-          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Sync &amp; Backup</h3>
-          <span class="sync-dot w-2 h-2 rounded-full bg-slate-400"></span>
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+    <div class="bg-[var(--panel)] rounded-2xl border border-[var(--line)] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--line)]">
+        <div class="flex items-center gap-2.5">
+          <h3 class="font-display text-[17px] font-bold text-ink">Sync &amp; Backup</h3>
+          <span class="sync-dot w-2.5 h-2.5 rounded-full bg-amber-400"></span>
         </div>
-        <button onclick="closeOverlay('sync-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+        <button onclick="closeOverlay('sync-modal')" class="p-2 rounded-xl text-muted hover:text-ink">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div class="p-5 space-y-4 overflow-y-auto text-sm">
+      <div class="p-6 space-y-5 overflow-y-auto text-[14px]">
         <!-- 3-Step Private GitHub Gist Instructions -->
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-          <p class="font-semibold text-slate-800 dark:text-slate-100">Private GitHub Gist Sync (3 Steps):</p>
-          <p>1. In GitHub &rarr; Settings &rarr; Developer Settings &rarr; Personal Access Tokens (Classic), create a token with only the <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700">gist</code> scope.</p>
+        <div class="p-4 rounded-xl bg-[var(--lav)] border border-[#6561cf]/20 space-y-1.5 text-[13.5px] text-ink">
+          <p class="font-display font-bold text-[#514db8] dark:text-[#b8b4ff]">Private GitHub Gist Sync (3 Steps):</p>
+          <p>1. In GitHub &rarr; Settings &rarr; Developer Settings &rarr; Personal Access Tokens (Classic), create a token with only the <code class="px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-800 text-[12px] font-mono">gist</code> scope.</p>
           <p>2. Paste your token below and click <strong>Sync Now</strong> (creates a secret private Gist automatically if Gist ID is blank).</p>
           <p>3. Copy the Gist ID and enter both on your mobile browser to sync privately across devices.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">GitHub Personal Access Token (saved locally only)</label>
-          <input id="sync-pat" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-muted mb-1.5">GitHub Personal Access Token (saved locally only)</label>
+          <input id="sync-pat" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14px] font-mono text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30" />
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Secret Gist ID (optional on first sync)</label>
-            <button type="button" onclick="copyGistId()" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Copy ID</button>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[12px] font-bold uppercase tracking-wider text-muted">Secret Gist ID (optional on first sync)</label>
+            <button type="button" onclick="copyGistId()" class="text-[12.5px] font-semibold text-[#6561cf] dark:text-[#a8a4ff] hover:underline">Copy ID</button>
           </div>
-          <input id="sync-gist-id" type="text" placeholder="Auto-generated if left blank" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          <input id="sync-gist-id" type="text" placeholder="Auto-generated if left blank" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14px] font-mono text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30" />
         </div>
 
-        <!-- Sync Action Buttons -->
-        <div class="space-y-2">
-          <button onclick="syncGist('merge', true)" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity">
+        <div class="space-y-2.5">
+          <button onclick="syncGist('merge', true)" class="w-full py-3 rounded-xl bg-[#6561cf] hover:bg-[#5551bc] text-white text-[14px] font-semibold transition-colors">
             Sync Now (Merge &amp; Save)
           </button>
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="syncGist('pull', true)" class="py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors">
+          <div class="grid grid-cols-3 gap-2.5">
+            <button onclick="syncGist('pull', true)" class="py-2.5 rounded-xl bg-[var(--lav)] text-[#6561cf] dark:text-[#b8b4ff] text-[13.5px] font-semibold hover:opacity-90 transition-opacity">
               Pull
             </button>
-            <button onclick="syncGist('push', true)" class="py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors">
+            <button onclick="syncGist('push', true)" class="py-2.5 rounded-xl bg-[var(--lav)] text-[#6561cf] dark:text-[#b8b4ff] text-[13.5px] font-semibold hover:opacity-90 transition-opacity">
               Push
             </button>
-            <button onclick="disconnectSync()" class="py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+            <button onclick="disconnectSync()" class="py-2.5 rounded-xl border border-[var(--line)] text-muted hover:text-ink text-[13.5px] font-medium transition-colors">
               Disconnect
             </button>
           </div>
         </div>
 
-        <p id="sync-status-msg" class="text-[11px] text-slate-400 text-center"></p>
+        <p id="sync-status-msg" class="text-[12.5px] text-muted text-center"></p>
 
         <!-- Manual JSON Backup & Clear Sample Data -->
-        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Local Backup &amp; Reset</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportJSON()" class="py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+        <div class="pt-4 border-t border-[var(--line)] space-y-3">
+          <p class="text-[12px] font-bold uppercase tracking-wider text-muted">Local Backup &amp; Reset</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportJSON()" class="py-2.5 rounded-xl border border-[var(--line)] text-[13.5px] font-medium text-ink hover:bg-[var(--paper)] transition-colors">
               Export JSON
             </button>
-            <label class="py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-center cursor-pointer">
+            <label class="py-2.5 rounded-xl border border-[var(--line)] text-[13.5px] font-medium text-ink hover:bg-[var(--paper)] transition-colors text-center cursor-pointer">
               Import JSON
               <input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
             </label>
           </div>
-          <button onclick="clearSampleData(); closeOverlay('sync-modal');" class="w-full py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
+          <button onclick="clearSampleData(); closeOverlay('sync-modal');" class="w-full py-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-[13.5px] font-semibold hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
             Clear Sample Data
           </button>
         </div>
@@ -597,7 +607,7 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS & CATEGORY DEFINITIONS
+    // 1. EXACT DATA COMPATIBILITY CONSTANTS (DO NOT CHANGE)
     // =========================================================================
     const STORAGE_KEY = 'clearday_data_v2';
     const SYNC_KEY = 'clearday_sync_v2';
@@ -606,44 +616,44 @@
     const CATEGORIES = {
       professional: {
         label: 'Professional',
-        dot: 'bg-indigo-500',
-        bar: 'bg-indigo-500',
-        pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300',
+        color: '#6477D8',
+        bgVar: 'var(--cat-prof-bg)',
+        icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>',
       },
       academic: {
         label: 'Academic',
-        dot: 'bg-violet-500',
-        bar: 'bg-violet-500',
-        pill: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+        color: '#B7833B',
+        bgVar: 'var(--cat-acad-bg)',
+        icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>',
       },
       personal: {
         label: 'Personal',
-        dot: 'bg-emerald-500',
-        bar: 'bg-emerald-500',
-        pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+        color: '#24977B',
+        bgVar: 'var(--cat-pers-bg)',
+        icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>',
       },
       recreation: {
         label: 'Recreation / Social',
-        dot: 'bg-amber-500',
-        bar: 'bg-amber-500',
-        pill: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+        color: '#B36E9A',
+        bgVar: 'var(--cat-rec-bg)',
+        icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>',
       },
     };
 
     const MILESTONE_STATUS = {
-      active: { label: 'In Progress', badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' },
+      active: { label: 'In Progress', badge: 'bg-[#f0efff] text-[#6561cf] dark:bg-[#7c78e8]/20 dark:text-[#b8b4ff]' },
       planned: { label: 'Planned', badge: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' },
       achieved: { label: 'Achieved', badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' },
     };
 
-    const PRIORITY_RING = {
-      high: 'border-rose-400 dark:border-rose-500/80',
-      medium: 'border-slate-300 dark:border-slate-600',
-      low: 'border-slate-200 dark:border-slate-700',
+    const PRIORITY_PILL = {
+      high: { label: 'High', cls: 'bg-[#fbefee] text-[#c7645c] dark:bg-rose-500/15 dark:text-rose-300' },
+      medium: { label: 'Medium', cls: 'bg-[#fbf5e9] text-[#a67e3b] dark:bg-amber-500/15 dark:text-amber-300' },
+      low: { label: 'Low', cls: 'bg-[#eff5f1] text-[#4c8a6d] dark:bg-emerald-500/15 dark:text-emerald-300' },
     };
 
     // =========================================================================
-    // 2. DATE & TIME HELPERS
+    // 2. DATE HELPERS
     // =========================================================================
     function getTodayISO() {
       const d = new Date();
@@ -664,7 +674,7 @@
     }
 
     function formatShortDate(dateStr) {
-      if (!dateStr) return '';
+      if (!dateStr) return 'No date';
       const diff = getDaysDiff(dateStr);
       if (diff === 0) return 'Today';
       if (diff === 1) return 'Tomorrow';
@@ -691,6 +701,13 @@
       return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
     }
 
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Good morning';
+      if (h < 17) return 'Good afternoon';
+      return 'Good evening';
+    }
+
     // =========================================================================
     // 3. STARTER DATA & STATE
     // =========================================================================
@@ -699,7 +716,6 @@
       const dayMs = 86400000;
       return {
         tasks: [
-          // Active tasks (7)
           {
             id: 'sample-t1',
             title: 'Finalize Q3 presentation deck',
@@ -805,7 +821,6 @@
             isSample: true,
             updatedAt: now - 2500,
           },
-          // Completed Log starter entries (3)
           {
             id: 'sample-c1',
             title: 'Update resume & portfolio links',
@@ -916,14 +931,16 @@
       tasks: [],
       milestones: [],
       deletedIds: [],
-      view: 'focus', // 'focus' | 'all' | 'cat:professional' | ... | 'milestones' | 'log'
+      view: 'overview', // 'overview' | 'tasks' | 'cat:professional' | ... | 'milestones' | 'log'
       search: '',
-      allCatFilter: 'all',
-      allSort: 'dueDate',
-      milestoneFilter: 'active', // 'active' | 'planned' | 'achieved' | 'all'
+      tasksCatFilter: 'all',
+      tasksSort: 'dueDate',
+      milestoneFilter: 'active',
       logCatFilter: 'all',
       logIncludeMilestones: true,
       qaIsGoal: false,
+      qaCategory: 'professional',
+      qaDate: '',
       activeTaskDrawerId: null,
       taskDrawerSubtasks: [],
       activeMilestoneDrawerId: null,
@@ -977,7 +994,7 @@
     }
 
     // =========================================================================
-    // 4. THEME
+    // 4. THEME & MOBILE SIDEBAR
     // =========================================================================
     function initTheme() {
       const saved = localStorage.getItem(THEME_KEY);
@@ -990,52 +1007,16 @@
       localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
     }
 
-    // =========================================================================
-    // 5. NAVIGATION & VIEW DISPATCH
-    // =========================================================================
-    function setView(view) {
-      state.view = view;
-      state.search = '';
-
-      if (view.startsWith('cat:')) {
-        document.getElementById('qa-category').value = view.split(':')[1];
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const scrim = document.getElementById('mobile-sidebar-scrim');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        scrim.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        scrim.classList.add('hidden');
       }
-
-      // Desktop sidebar active state
-      document.querySelectorAll('.sidebar-item').forEach((btn) => {
-        const active = btn.dataset.view === view;
-        btn.className = `sidebar-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
-          active
-            ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
-            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'
-        }`;
-      });
-
-      // Mobile bottom nav active state
-      document.querySelectorAll('.mobile-tab[data-mobile-view]').forEach((btn) => {
-        const active = btn.dataset.mobileView === view;
-        btn.className = `mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1 text-[11px] font-medium transition-colors ${
-          active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'
-        }`;
-      });
-      const listsTab = document.getElementById('mobile-tab-lists');
-      const isListView = view === 'all' || view.startsWith('cat:');
-      listsTab.className = `mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1 text-[11px] font-medium transition-colors ${
-        isListView ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'
-      }`;
-
-      renderAll();
-    }
-
-    function selectMobileView(view) {
-      closeOverlay('mobile-lists-sheet');
-      setView(view);
-    }
-
-    function openMobileListsSheet() {
-      const el = document.getElementById('mobile-lists-sheet');
-      el.classList.remove('hidden');
-      el.classList.add('flex');
     }
 
     function closeOverlay(id) {
@@ -1044,12 +1025,70 @@
       el.classList.remove('flex');
     }
 
+    // =========================================================================
+    // 5. NAVIGATION & VIEW ROUTER
+    // =========================================================================
+    function setView(view) {
+      state.view = view;
+      state.search = '';
+      if (view.startsWith('cat:')) {
+        state.qaCategory = view.split(':')[1];
+      }
+      toggleMobileSidebar(false);
+
+      // Update Breadcrumb
+      const crumbs = {
+        overview: 'Overview',
+        tasks: 'Focus & Tasks',
+        milestones: 'Milestones',
+        log: 'Completed Log',
+      };
+      const crumbText = view.startsWith('cat:') ? CATEGORIES[view.split(':')[1]].label : crumbs[view] || 'Overview';
+      document.getElementById('topbar-breadcrumb').textContent = crumbText;
+
+      // Sidebar active styles
+      document.querySelectorAll('.sidebar-item').forEach((btn) => {
+        const active = btn.dataset.view === view;
+        btn.className = `sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] transition-colors ${
+          active
+            ? 'bg-[var(--lav)] text-[#5e5ac9] dark:text-[#b4b1ff] font-bold'
+            : 'text-muted hover:bg-[var(--paper)] hover:text-ink font-medium'
+        }`;
+      });
+
+      // Mobile bottom nav active styles
+      document.querySelectorAll('.mobile-tab[data-mobile-view]').forEach((btn) => {
+        const mv = btn.dataset.mobileView;
+        const active = mv === view || (mv === 'tasks' && view.startsWith('cat:'));
+        btn.className = `mobile-tab flex flex-col items-center justify-center gap-1 flex-1 py-1.5 text-[12px] font-semibold transition-colors ${
+          active ? 'text-[#6561cf] dark:text-[#9c98f0]' : 'text-muted'
+        }`;
+      });
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function focusQuickAdd() {
+      if (state.view === 'milestones' || state.view === 'log') {
+        setView('tasks');
+      }
+      setTimeout(() => {
+        const input = document.getElementById('qa-title');
+        if (input) {
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          input.focus();
+        }
+      }, 60);
+    }
+
     function renderAll() {
-      updateCounts();
-      renderHeaderAndControls();
+      updateSidebarCounts();
       renderSampleBanner();
 
-      if (state.view === 'milestones') {
+      if (state.view === 'overview') {
+        renderOverviewView();
+      } else if (state.view === 'milestones') {
         renderMilestonesView();
       } else if (state.view === 'log') {
         renderCompletedLogView();
@@ -1058,12 +1097,9 @@
       }
     }
 
-    function updateCounts() {
+    function updateSidebarCounts() {
       const active = state.tasks.filter((t) => !t.completed);
-      const focusCount = active.filter((t) => t.dueDate && getDaysDiff(t.dueDate) <= 3).length;
-
-      document.getElementById('count-focus').textContent = focusCount;
-      document.getElementById('count-all').textContent = active.length;
+      document.getElementById('count-tasks').textContent = active.length;
       document.getElementById('count-milestones').textContent = state.milestones.filter((m) => m.status !== 'achieved').length;
       document.getElementById('count-log').textContent = state.tasks.filter((t) => t.completed).length;
 
@@ -1088,111 +1124,411 @@
       showToast('Sample data cleared. Ready for your own!');
     }
 
-    function renderHeaderAndControls() {
-      const titleEl = document.getElementById('view-title');
-      const subEl = document.getElementById('view-subtitle');
-      const rightSlot = document.getElementById('header-right-slot');
-      const qaCard = document.getElementById('quick-add-card');
-      const allControls = document.getElementById('all-tasks-controls');
-
-      const isTaskView = state.view !== 'milestones' && state.view !== 'log';
-      qaCard.classList.toggle('hidden', !isTaskView);
-      allControls.classList.toggle('hidden', state.view !== 'all');
-
-      if (state.view === 'focus') {
-        titleEl.textContent = 'Focus';
-        subEl.textContent = 'Needs Attention, Today, and the Next 3 Days';
-        rightSlot.innerHTML = '';
-      } else if (state.view === 'all') {
-        titleEl.textContent = 'All Tasks';
-        subEl.textContent = 'Every active task across your lists';
-        rightSlot.innerHTML = renderSearchInputHTML('Search tasks...');
-        renderAllTasksFilterChips();
-      } else if (state.view.startsWith('cat:')) {
-        const cat = state.view.split(':')[1];
-        titleEl.textContent = CATEGORIES[cat].label;
-        subEl.textContent = `Active tasks and goals in ${CATEGORIES[cat].label}`;
-        rightSlot.innerHTML = renderSearchInputHTML(`Filter ${CATEGORIES[cat].label}...`);
-      } else if (state.view === 'milestones') {
-        titleEl.textContent = 'Big Picture Milestones';
-        subEl.textContent = 'Major life chapters, transitions, and long-term horizons';
-        rightSlot.innerHTML = `
-          <button onclick="openMilestoneDrawer()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity shadow-xs">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            Add Milestone
-          </button>
-        `;
-      } else if (state.view === 'log') {
-        titleEl.textContent = 'Completed Log';
-        subEl.textContent = 'Your chronological record of finished tasks and wins';
-        rightSlot.innerHTML = renderSearchInputHTML('Search completed log...');
-      }
-
-      const searchEl = document.getElementById('dynamic-search-input');
-      if (searchEl) {
-        searchEl.value = state.search;
-        searchEl.addEventListener('input', (e) => {
-          state.search = e.target.value;
-          if (state.view === 'log') renderCompletedLogView();
-          else renderTasksView();
-        });
-      }
-    }
-
-    function renderSearchInputHTML(placeholder) {
+    // =========================================================================
+    // 6. SHARED QUICK-ADD BAR COMPONENT
+    // =========================================================================
+    function renderQuickAddHTML() {
       return `
-        <div class="relative w-full sm:w-56">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-          <input id="dynamic-search-input" type="text" placeholder="${placeholder}" class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all" />
+        <div class="life-panel rounded-2xl p-4 sm:p-5 focus-within:ring-2 focus-within:ring-[#6561cf]/25 focus-within:border-[#6561cf]/50 transition-all">
+          <form id="quick-add-form" onsubmit="handleQuickAdd(event)" class="space-y-3.5">
+            <div class="flex items-center gap-3.5">
+              <div class="w-5 h-5 rounded-md border-2 border-dashed border-slate-300 dark:border-slate-600 shrink-0"></div>
+              <input id="qa-title" type="text" autocomplete="off" placeholder="Add a task or goal... (Press Enter)" class="flex-1 bg-transparent text-[15px] sm:text-[16px] font-medium text-ink placeholder:text-muted/70 focus:outline-none" />
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[#6561cf] hover:bg-[#5551bc] text-white text-[14px] font-semibold transition-colors shrink-0">
+                Add
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--line)]">
+              <select id="qa-category" onchange="state.qaCategory=this.value" class="px-3 py-1.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[13px] font-medium text-ink focus:outline-none cursor-pointer">
+                <option value="professional" ${state.qaCategory === 'professional' ? 'selected' : ''}>● Professional</option>
+                <option value="academic" ${state.qaCategory === 'academic' ? 'selected' : ''}>● Academic</option>
+                <option value="personal" ${state.qaCategory === 'personal' ? 'selected' : ''}>● Personal</option>
+                <option value="recreation" ${state.qaCategory === 'recreation' ? 'selected' : ''}>● Recreation / Social</option>
+              </select>
+
+              <div class="flex flex-wrap items-center gap-1 bg-[var(--paper)] border border-[var(--line)] rounded-xl p-1">
+                <button type="button" onclick="setQuickAddDate(0)" class="px-2.5 py-1 rounded-lg text-[12.5px] font-medium text-muted hover:text-ink hover:bg-[var(--panel)] transition-colors">Today</button>
+                <button type="button" onclick="setQuickAddDate(1)" class="px-2.5 py-1 rounded-lg text-[12.5px] font-medium text-muted hover:text-ink hover:bg-[var(--panel)] transition-colors">Tomorrow</button>
+                <button type="button" onclick="setQuickAddDate(3)" class="px-2.5 py-1 rounded-lg text-[12.5px] font-medium text-muted hover:text-ink hover:bg-[var(--panel)] transition-colors">+3d</button>
+                <button type="button" onclick="setQuickAddDate(7)" class="px-2.5 py-1 rounded-lg text-[12.5px] font-medium text-muted hover:text-ink hover:bg-[var(--panel)] transition-colors">+7d</button>
+                <input id="qa-date" type="date" value="${state.qaDate}" onchange="state.qaDate=this.value" title="Custom date" class="bg-transparent text-[12.5px] font-medium text-ink px-2 py-0.5 focus:outline-none w-32" />
+              </div>
+
+              <button type="button" id="qa-goal-toggle" onclick="toggleQuickAddGoal()" class="px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors flex items-center gap-1.5 ${
+                state.qaIsGoal
+                  ? 'border-[#6561cf] bg-[var(--lav)] text-[#6561cf] dark:text-[#b4b1ff]'
+                  : 'border-[var(--line)] bg-[var(--paper)] text-muted hover:text-ink'
+              }">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                </svg>
+                Goal
+              </button>
+            </div>
+
+            <div id="qa-goal-fields" class="${state.qaIsGoal ? 'flex' : 'hidden'} flex-wrap items-center gap-2.5 pt-2.5 border-t border-[var(--line)] text-[13.5px]">
+              <span class="text-muted font-medium">Target:</span>
+              <input id="qa-target" type="number" min="1" value="5" class="w-20 px-3 py-1.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-ink font-medium focus:outline-none" />
+              <input id="qa-unit" type="text" placeholder="chapters, km, hrs" value="chapters" class="w-40 px-3 py-1.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-ink font-medium focus:outline-none" />
+            </div>
+          </form>
         </div>
       `;
     }
 
-    function renderAllTasksFilterChips() {
-      const chips = [{ key: 'all', label: 'All' }, ...Object.entries(CATEGORIES).map(([k, v]) => ({ key: k, label: v.label }))];
-      document.getElementById('all-cat-chips').innerHTML = chips
-        .map(
-          (c) => `
-          <button onclick="state.allCatFilter='${c.key}'; renderAllTasksFilterChips(); renderTasksView();" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-            state.allCatFilter === c.key
-              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-              : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }">${c.label}</button>
-        `
-        )
+    function setQuickAddDate(offsetDays) {
+      state.qaDate = offsetDateISO(offsetDays);
+      const input = document.getElementById('qa-date');
+      if (input) input.value = state.qaDate;
+    }
+
+    function toggleQuickAddGoal() {
+      state.qaIsGoal = !state.qaIsGoal;
+      const fields = document.getElementById('qa-goal-fields');
+      const btn = document.getElementById('qa-goal-toggle');
+      if (fields) {
+        fields.classList.toggle('hidden', !state.qaIsGoal);
+        fields.classList.toggle('flex', state.qaIsGoal);
+      }
+      if (btn) {
+        btn.className = `px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors flex items-center gap-1.5 ${
+          state.qaIsGoal
+            ? 'border-[#6561cf] bg-[var(--lav)] text-[#6561cf] dark:text-[#b4b1ff]'
+            : 'border-[var(--line)] bg-[var(--paper)] text-muted hover:text-ink'
+        }`;
+      }
+    }
+
+    function handleQuickAdd(e) {
+      e.preventDefault();
+      const input = document.getElementById('qa-title');
+      const title = input.value.trim();
+      if (!title) return;
+
+      const task = {
+        id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title,
+        notes: '',
+        category: document.getElementById('qa-category').value,
+        priority: 'medium',
+        dueDate: document.getElementById('qa-date').value,
+        isGoal: state.qaIsGoal,
+        current: 0,
+        target: Math.max(1, Number(document.getElementById('qa-target')?.value) || 5),
+        unit: document.getElementById('qa-unit')?.value.trim() || 'steps',
+        subtasks: [],
+        completed: false,
+        completedAt: null,
+        isSample: false,
+        updatedAt: Date.now(),
+      };
+
+      state.tasks.unshift(task);
+      state.qaIsGoal = false;
+      saveLocalState();
+      renderAll();
+      showToast('Added to ' + CATEGORIES[task.category].label);
+    }
+
+    // =========================================================================
+    // 7. VIEW 1: OVERVIEW (LIFEOS COMMAND CENTRE)
+    // =========================================================================
+    function renderOverviewView() {
+      const activeTasks = state.tasks.filter((t) => !t.completed);
+      const completedTasks = state.tasks.filter((t) => t.completed);
+      const activeMilestones = state.milestones.filter((m) => m.status !== 'achieved');
+
+      const overdueTasks = activeTasks.filter((t) => t.dueDate && getDaysDiff(t.dueDate) < 0);
+      const next3Tasks = activeTasks.filter((t) => t.dueDate && getDaysDiff(t.dueDate) >= 0 && getDaysDiff(t.dueDate) <= 3);
+      const dueNext3Count = overdueTasks.length + next3Tasks.length;
+
+      const weekAgo = Date.now() - 7 * 86400000;
+      const completedThisWeek = completedTasks.filter((t) => (t.completedAt || t.updatedAt || 0) >= weekAgo).length;
+      const completionRate = state.tasks.length ? Math.round((completedTasks.length / state.tasks.length) * 100) : 0;
+
+      const dateEyebrow = new Date().toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
+
+      // Near-term tasks for Left Top Panel (Overdue + Today + Next 3 Days)
+      const nearTerm = [...overdueTasks, ...next3Tasks].sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+
+      // Life in Balance counts
+      const totalItems = Math.max(1, state.tasks.length + state.milestones.length);
+      const balanceHtml = Object.entries(CATEGORIES)
+        .map(([key, cfg]) => {
+          const count =
+            state.tasks.filter((t) => t.category === key && !t.completed).length +
+            state.milestones.filter((m) => m.category === key && m.status !== 'achieved').length;
+          const pct = Math.min(100, Math.max(count ? 12 : 0, Math.round((count / Math.max(1, activeTasks.length + activeMilestones.length)) * 100)));
+          return `
+            <div onclick="setView('cat:${key}')" class="flex items-center gap-3.5 cursor-pointer group">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:${cfg.bgVar}; color:${cfg.color}">
+                ${cfg.icon}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <strong class="text-[14px] font-semibold text-ink group-hover:text-[#6561cf] transition-colors">${cfg.label}</strong>
+                  <span class="text-[12.5px] font-medium text-muted">${count} active</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${cfg.color}"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
         .join('');
+
+      // Coming Milestones (up to 4)
+      const comingMilestones = activeMilestones.slice(0, 4);
+      const milestonesHtml = comingMilestones.length
+        ? comingMilestones
+            .map((m) => {
+              const cat = CATEGORIES[m.category] || CATEGORIES.personal;
+              const cps = m.checkpoints || [];
+              const done = cps.filter((c) => c.done).length;
+              const pct = cps.length ? Math.round((done / cps.length) * 100) : 0;
+              const tf = m.timeframe || 'Horizon';
+              const parts = tf.split(' ');
+              const topBadge = parts[0] || 'Goal';
+              const subBadge = parts[1] || '';
+
+              return `
+                <div onclick="openMilestoneDrawer('${m.id}')" class="flex items-center gap-4 py-3.5 border-b border-[var(--line)] last:border-b-0 cursor-pointer hover:bg-[var(--paper)] -mx-2 px-2 rounded-xl transition-colors">
+                  <div class="w-14 h-12 rounded-xl bg-[var(--lav)] flex flex-col items-center justify-center shrink-0 px-1 text-center">
+                    <strong class="font-display text-[13px] font-extrabold text-[#6561cf] dark:text-[#b4b1ff] leading-tight">${escapeHTML(topBadge)}</strong>
+                    ${subBadge ? `<span class="text-[10.5px] font-semibold text-[#6561cf]/75 dark:text-[#b4b1ff]/75 uppercase">${escapeHTML(subBadge)}</span>` : ''}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[14.5px] font-semibold text-ink truncate">${escapeHTML(m.title)}</p>
+                    <span class="inline-flex items-center gap-1.5 text-[12.5px] text-muted mt-0.5">
+                      <span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>${cat.label}
+                    </span>
+                  </div>
+                  <div class="w-24 sm:w-28 flex items-center gap-2 shrink-0">
+                    <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${pct}%; background:${cat.color}"></div>
+                    </div>
+                    <span class="text-[12px] font-semibold text-muted w-8 text-right">${pct}%</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')
+        : `<div class="py-8 text-center text-[14px] text-muted">No active milestones yet. Add one to map your next chapter.</div>`;
+
+      document.getElementById('main-content').innerHTML = `
+        <!-- Page Heading -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-[11.5px] font-bold uppercase tracking-[1.3px] text-muted mb-1.5">${dateEyebrow}</div>
+            <h1 class="font-display text-[30px] sm:text-[34px] font-extrabold tracking-tight text-ink leading-tight">
+              ${getGreeting()}. <span class="text-muted font-semibold">Let's make today count.</span>
+            </h1>
+            <p class="text-[14.5px] text-muted mt-1.5">A little progress in the right direction goes a long way.</p>
+          </div>
+          <button onclick="focusQuickAdd()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#6561cf] hover:bg-[#5551bc] text-white text-[14px] font-semibold shadow-sm shadow-[#6561cf]/20 transition-all shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Add a task
+          </button>
+        </div>
+
+        <!-- 4 Tinted Stat Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="life-panel rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-[#f0efff] dark:bg-[#7c78e8]/20 text-[#6561cf] dark:text-[#b4b1ff] flex items-center justify-center mb-3.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <span class="block text-[13px] font-medium text-muted">Open tasks</span>
+            <div class="font-display text-[30px] font-extrabold text-ink tracking-tight mt-0.5">${String(activeTasks.length).padStart(2, '0')}</div>
+            <span class="block text-[12px] text-muted mt-1">${completedTasks.length} completed so far</span>
+          </div>
+
+          <div class="life-panel rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-[#fbf1e7] dark:bg-amber-500/20 text-[#c18a53] dark:text-amber-300 flex items-center justify-center mb-3.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <span class="block text-[13px] font-medium text-muted">Due next 3 days</span>
+            <div class="font-display text-[30px] font-extrabold text-ink tracking-tight mt-0.5">${String(dueNext3Count).padStart(2, '0')}</div>
+            <span class="block text-[12px] text-muted mt-1">${overdueTasks.length ? `${overdueTasks.length} needs attention` : 'Right on schedule'}</span>
+          </div>
+
+          <div class="life-panel rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-[#eaf6f1] dark:bg-emerald-500/20 text-[#24977B] dark:text-emerald-300 flex items-center justify-center mb-3.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5" />
+              </svg>
+            </div>
+            <span class="block text-[13px] font-medium text-muted">Active milestones</span>
+            <div class="font-display text-[30px] font-extrabold text-ink tracking-tight mt-0.5">${String(activeMilestones.length).padStart(2, '0')}</div>
+            <span class="block text-[12px] text-muted mt-1">Across your horizon</span>
+          </div>
+
+          <div class="life-panel rounded-2xl p-5">
+            <div class="w-10 h-10 rounded-xl bg-[#edf3fb] dark:bg-sky-500/20 text-[#6486bc] dark:text-sky-300 flex items-center justify-center mb-3.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+              </svg>
+            </div>
+            <span class="block text-[13px] font-medium text-muted">Completion rate</span>
+            <div class="font-display text-[30px] font-extrabold text-ink tracking-tight mt-0.5">${completionRate}%</div>
+            <span class="block text-[12px] text-muted mt-1">${completedThisWeek} finished this week</span>
+          </div>
+        </div>
+
+        <!-- Persistent Quick-Add Bar -->
+        ${renderQuickAddHTML()}
+
+        <!-- 2-Column Bento Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-[1.45fr_0.95fr] gap-6">
+
+          <!-- Left Top: Today & Next 3 Days -->
+          <section class="life-panel rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="font-display text-[18px] font-bold text-ink">Today &amp; Next 3 Days</h2>
+                  <p class="text-[13px] text-muted mt-0.5">Your near-term focus and items needing attention</p>
+                </div>
+                <button onclick="setView('tasks')" class="text-[13px] font-bold text-[#6561cf] dark:text-[#a8a4ff] hover:underline shrink-0">All tasks &rarr;</button>
+              </div>
+
+              <div class="divide-y divide-[var(--line)]">
+                ${
+                  nearTerm.length
+                    ? nearTerm.map((t) => renderOverviewTaskRow(t)).join('')
+                    : `<div class="py-10 text-center text-[14.5px] text-muted">You're all caught up for the next 3 days. Enjoy the breathing room!</div>`
+                }
+              </div>
+            </div>
+
+            <button onclick="focusQuickAdd()" class="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#6561cf] dark:text-[#a8a4ff] hover:underline w-fit">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              Add another task
+            </button>
+          </section>
+
+          <!-- Right Top: Life in Balance -->
+          <section class="life-panel rounded-2xl p-6">
+            <div class="mb-5">
+              <h2 class="font-display text-[18px] font-bold text-ink">Life in Balance</h2>
+              <p class="text-[13px] text-muted mt-0.5">Active tasks &amp; milestones by life area</p>
+            </div>
+            <div class="space-y-5">
+              ${balanceHtml}
+            </div>
+          </section>
+
+          <!-- Left Bottom: Coming Milestones -->
+          <section class="life-panel rounded-2xl p-6">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <h2 class="font-display text-[18px] font-bold text-ink">Coming Milestones</h2>
+                <p class="text-[13px] text-muted mt-0.5">Keep your bigger life markers in sight</p>
+              </div>
+              <button onclick="setView('milestones')" class="text-[13px] font-bold text-[#6561cf] dark:text-[#a8a4ff] hover:underline shrink-0">View roadmap &rarr;</button>
+            </div>
+            <div>
+              ${milestonesHtml}
+            </div>
+          </section>
+
+          <!-- Right Bottom: A Gentle Reminder (Orbit Art Card) -->
+          <section class="rounded-2xl p-6 bg-[#faf9ff] dark:bg-[#7c78e8]/10 border border-[#efedfb] dark:border-[#7c78e8]/20 flex items-center gap-6">
+            <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+              <div class="focus-orbit w-24 h-16"></div>
+              <div class="focus-orbit w-16 h-24"></div>
+              <div class="w-12 h-12 rounded-full bg-[#efedff] dark:bg-[#7c78e8]/25 text-[#6561cf] dark:text-[#b4b1ff] flex items-center justify-center relative z-10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0l2.8-6.2L21 12l-6.2-2.8L12 3l-2.8 6.2L3 12l6.2 2.8L12 21z" />
+                </svg>
+              </div>
+              <span class="absolute right-2 top-3 text-[#c0a6dd] text-sm">✦</span>
+              <span class="absolute left-2 bottom-3 text-[#d7aa83] text-sm">✳</span>
+            </div>
+            <div>
+              <span class="block text-[11px] font-bold uppercase tracking-[1.3px] text-[#8f8bc4] dark:text-[#a8a4ff] mb-1.5">A Gentle Reminder</span>
+              <h3 class="font-display text-[18px] font-bold text-ink mb-1.5">Progress, not perfection.</h3>
+              <p class="text-[13.5px] leading-relaxed text-muted">You don't have to do everything today. Just make a little room for what matters most.</p>
+            </div>
+          </section>
+
+        </div>
+      `;
+    }
+
+    function renderOverviewTaskRow(task) {
+      const cat = CATEGORIES[task.category] || CATEGORIES.professional;
+      const diff = getDaysDiff(task.dueDate);
+      const isOverdue = diff !== null && diff < 0;
+
+      let goalInline = '';
+      if (task.isGoal) {
+        const target = Math.max(1, Number(task.target) || 5);
+        const current = Math.max(0, Number(task.current) || 0);
+        const pct = Math.min(100, Math.round((current / target) * 100));
+        goalInline = `
+          <div class="mt-2.5 flex items-center gap-3" onclick="event.stopPropagation()">
+            <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${cat.color}"></div>
+            </div>
+            <span class="text-[12.5px] font-semibold text-muted tabular-nums">${current}/${target} ${escapeHTML(task.unit || '')}</span>
+            <div class="flex items-center gap-1">
+              <button onclick="stepTaskGoal('${task.id}', -1)" class="w-7 h-7 rounded-lg bg-[var(--paper)] border border-[var(--line)] hover:border-[#6561cf] text-ink font-bold text-sm flex items-center justify-center">&minus;</button>
+              <button onclick="stepTaskGoal('${task.id}', 1)" class="w-7 h-7 rounded-lg bg-[var(--paper)] border border-[var(--line)] hover:border-[#6561cf] text-ink font-bold text-sm flex items-center justify-center">+</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div onclick="openTaskDrawer('${task.id}')" class="py-3.5 hover:bg-[var(--paper)] -mx-2 px-2 rounded-xl cursor-pointer transition-colors">
+          <div class="flex items-start gap-3.5">
+            <button onclick="event.stopPropagation(); completeTask('${task.id}')" title="Complete task" class="mt-0.5 w-5 h-5 rounded-md border-2 border-slate-300 dark:border-slate-600 hover:border-[#6561cf] hover:bg-[var(--lav)] shrink-0 transition-colors"></button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-[15px] font-semibold text-ink leading-snug">${escapeHTML(task.title)}</p>
+                ${
+                  isOverdue
+                    ? `<button onclick="event.stopPropagation(); moveTaskToToday('${task.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[12px] font-semibold hover:bg-amber-100 transition-colors">Move to Today</button>`
+                    : `<span class="shrink-0 text-[12.5px] font-medium ${diff === 0 ? 'text-[#6561cf] dark:text-[#a8a4ff] font-semibold' : 'text-muted'}">${formatShortDate(task.dueDate)}</span>`
+                }
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[12.5px] text-muted">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>${cat.label}
+                </span>
+                ${isOverdue ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11.5px] font-semibold">Needs attention · ${formatShortDate(task.dueDate)}</span>` : ''}
+              </div>
+              ${goalInline}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     // =========================================================================
-    // 6. TASKS VIEWS (FOCUS, ALL TASKS, CATEGORIES)
+    // 8. VIEW 2: FOCUS & TASKS (AND CATEGORY VIEWS)
     // =========================================================================
-    function sortTasksList(list, mode = 'dueDate') {
-      const prio = { high: 3, medium: 2, low: 1 };
-      return [...list].sort((a, b) => {
-        if (mode === 'priority') {
-          if (prio[b.priority] !== prio[a.priority]) return prio[b.priority] - prio[a.priority];
-          return (b.updatedAt || 0) - (a.updatedAt || 0);
-        }
-        if (mode === 'newest') return (b.updatedAt || 0) - (a.updatedAt || 0);
-        // Default: dueDate
-        if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
-        if (a.dueDate && !b.dueDate) return -1;
-        if (!a.dueDate && b.dueDate) return 1;
-        return prio[b.priority] - prio[a.priority];
-      });
-    }
-
     function renderTasksView() {
-      const container = document.getElementById('main-content');
-      const q = state.search.trim().toLowerCase();
-      let active = state.tasks.filter((t) => !t.completed);
+      const isCatView = state.view.startsWith('cat:');
+      const activeCat = isCatView ? state.view.split(':')[1] : state.tasksCatFilter;
 
-      if (q) {
-        active = active.filter(
+      let filtered = state.tasks.filter((t) => !t.completed);
+      if (activeCat !== 'all') {
+        filtered = filtered.filter((t) => t.category === activeCat);
+      }
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        filtered = filtered.filter(
           (t) =>
             t.title.toLowerCase().includes(q) ||
             (t.notes || '').toLowerCase().includes(q) ||
@@ -1200,127 +1536,185 @@
         );
       }
 
-      if (state.view === 'focus') {
-        const dated = active.filter((t) => t.dueDate);
-        const overdue = sortTasksList(dated.filter((t) => getDaysDiff(t.dueDate) < 0));
-        const today = sortTasksList(dated.filter((t) => getDaysDiff(t.dueDate) === 0));
-        const next3 = sortTasksList(dated.filter((t) => {
-          const d = getDaysDiff(t.dueDate);
-          return d >= 1 && d <= 3;
-        }));
-
-        if (!overdue.length && !today.length && !next3.length) {
-          container.innerHTML = renderEmptyCard('Your next 3 days are clear.', 'Add a task above or browse All Tasks.');
-          return;
+      // Sort
+      const prioWeight = { high: 3, medium: 2, low: 1 };
+      filtered.sort((a, b) => {
+        if (state.tasksSort === 'priority') {
+          if (prioWeight[b.priority] !== prioWeight[a.priority]) return prioWeight[b.priority] - prioWeight[a.priority];
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
         }
+        if (state.tasksSort === 'newest') return (b.updatedAt || 0) - (a.updatedAt || 0);
+        if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        if (a.dueDate && !b.dueDate) return -1;
+        if (!a.dueDate && b.dueDate) return 1;
+        return prioWeight[b.priority] - prioWeight[a.priority];
+      });
 
-        let html = '';
-        if (overdue.length) {
-          html += renderTaskGroup('Needs Attention', overdue, 'text-amber-600 dark:text-amber-400', true);
-        }
-        if (today.length) html += renderTaskGroup('Today', today, 'text-slate-900 dark:text-white');
-        if (next3.length) html += renderTaskGroup('Next 3 Days', next3, 'text-slate-600 dark:text-slate-300');
-        container.innerHTML = html;
-        return;
-      }
+      const headingTitle = isCatView ? CATEGORIES[activeCat].label : 'Focus & Tasks';
+      const headingSub = isCatView
+        ? `Active tasks and goals in ${CATEGORIES[activeCat].label}.`
+        : 'The small steps that move everything forward.';
 
-      if (state.view === 'all') {
-        if (state.allCatFilter !== 'all') active = active.filter((t) => t.category === state.allCatFilter);
-        active = sortTasksList(active, state.allSort);
-      } else if (state.view.startsWith('cat:')) {
-        const cat = state.view.split(':')[1];
-        active = sortTasksList(active.filter((t) => t.category === cat), 'dueDate');
-      }
-
-      container.innerHTML = active.length
-        ? `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">${active.map((t) => renderTaskRow(t, false)).join('')}</div>`
-        : renderEmptyCard('No active tasks here.', 'Type above and press Enter to add one.');
-    }
-
-    function renderTaskGroup(title, items, colorClass, showMoveToday = false) {
-      return `
-        <section class="space-y-2">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-xs font-semibold uppercase tracking-wider ${colorClass}">${title}</h2>
-            <span class="text-[11px] text-slate-400">${items.length}</span>
+      const catChipsHtml = !isCatView
+        ? `
+          <div class="flex flex-wrap items-center gap-2">
+            ${[{ key: 'all', label: 'All' }, ...Object.entries(CATEGORIES).map(([k, v]) => ({ key: k, label: v.label }))]
+              .map(
+                (c) => `
+                <button onclick="state.tasksCatFilter='${c.key}'; renderTasksView();" class="px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-colors ${
+                  state.tasksCatFilter === c.key
+                    ? 'bg-[#6561cf] text-white'
+                    : 'bg-[var(--panel)] border border-[var(--line)] text-muted hover:text-ink'
+                }">${c.label}</button>
+              `
+              )
+              .join('')}
           </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">
-            ${items.map((t) => renderTaskRow(t, showMoveToday)).join('')}
+        `
+        : '';
+
+      document.getElementById('main-content').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-[11.5px] font-bold uppercase tracking-[1.3px] text-muted mb-1.5">MAKE IT HAPPEN</div>
+            <h1 class="font-display text-[30px] sm:text-[34px] font-extrabold tracking-tight text-ink">${headingTitle}</h1>
+            <p class="text-[14.5px] text-muted mt-1">${headingSub}</p>
           </div>
-        </section>
-      `;
-    }
+          <button onclick="focusQuickAdd()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#6561cf] hover:bg-[#5551bc] text-white text-[14px] font-semibold shadow-sm shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Add task
+          </button>
+        </div>
 
-    function renderTaskRow(task, showMoveToday = false) {
-      const cat = CATEGORIES[task.category] || CATEGORIES.professional;
-      const diff = getDaysDiff(task.dueDate);
-      const dateLabel = formatShortDate(task.dueDate);
-      const dateColor =
-        diff !== null && diff < 0
-          ? 'text-amber-600 dark:text-amber-400 font-medium'
-          : diff === 0
-          ? 'text-indigo-600 dark:text-indigo-400 font-medium'
-          : 'text-slate-400 dark:text-slate-500';
+        ${renderQuickAddHTML()}
 
-      const subTotal = (task.subtasks || []).length;
-      const subDone = (task.subtasks || []).filter((s) => s.done).length;
-
-      let goalHtml = '';
-      if (task.isGoal) {
-        const target = Math.max(1, Number(task.target) || 5);
-        const current = Math.max(0, Number(task.current) || 0);
-        const pct = Math.min(100, Math.round((current / target) * 100));
-        goalHtml = `
-          <div class="mt-2.5 flex items-center gap-3" onclick="event.stopPropagation()">
-            <div class="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full rounded-full ${cat.bar} transition-all duration-300" style="width: ${pct}%"></div>
+        <!-- Toolbar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="relative w-full sm:w-72">
+              <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input id="tasks-search-input" type="text" value="${escapeHTML(state.search)}" oninput="state.search=this.value; renderTasksTableOnly();" placeholder="Search tasks..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30" />
             </div>
-            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums shrink-0">${current}/${target} ${escapeHTML(task.unit || '')}</span>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="stepTaskGoal('${task.id}', -1)" class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold transition-colors">&minus;</button>
-              <button onclick="stepTaskGoal('${task.id}', 1)" class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center justify-center text-xs font-bold transition-colors">+</button>
-            </div>
+            ${catChipsHtml}
           </div>
-        `;
-      }
 
-      return `
-        <div onclick="openTaskDrawer('${task.id}')" class="group px-4 py-3.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 cursor-pointer transition-colors">
-          <div class="flex items-start gap-3.5">
-            <!-- Circular Checkbox -->
-            <button onclick="event.stopPropagation(); completeTask('${task.id}')" title="Complete task" class="mt-0.5 w-5 h-5 rounded-full border-2 ${PRIORITY_RING[task.priority]} hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 flex items-center justify-center shrink-0 transition-all"></button>
-
-            <div class="flex-1 min-w-0">
-              <div class="flex items-start justify-between gap-2">
-                <p class="text-sm sm:text-[15px] font-medium text-slate-800 dark:text-slate-100 leading-snug">${escapeHTML(task.title)}</p>
-                ${
-                  showMoveToday
-                    ? `<button onclick="event.stopPropagation(); moveTaskToToday('${task.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] font-semibold transition-colors">Move to Today</button>`
-                    : ''
-                }
-              </div>
-
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px]">
-                <span class="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                  <span class="w-1.5 h-1.5 rounded-full ${cat.dot}"></span>${cat.label}
-                </span>
-                ${dateLabel ? `<span class="${dateColor}">${dateLabel}</span>` : ''}
-                ${task.priority === 'high' ? `<span class="text-rose-500 font-medium">High</span>` : ''}
-                ${subTotal > 0 ? `<span class="text-slate-400">${subDone}/${subTotal} subtasks</span>` : ''}
-              </div>
-
-              ${goalHtml}
-            </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <select onchange="state.tasksSort=this.value; renderTasksView();" class="px-3.5 py-2 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-[13.5px] font-medium text-ink focus:outline-none">
+              <option value="dueDate" ${state.tasksSort === 'dueDate' ? 'selected' : ''}>Sort: Due Date</option>
+              <option value="priority" ${state.tasksSort === 'priority' ? 'selected' : ''}>Sort: Priority</option>
+              <option value="newest" ${state.tasksSort === 'newest' ? 'selected' : ''}>Sort: Newest</option>
+            </select>
+            <span id="tasks-result-count" class="text-[13px] font-medium text-muted">${filtered.length} tasks</span>
           </div>
+        </div>
+
+        <!-- Table / List Panel -->
+        <div id="tasks-table-panel" class="life-panel rounded-2xl overflow-hidden">
+          ${renderTasksTableInnerHTML(filtered)}
         </div>
       `;
     }
 
+    function renderTasksTableOnly() {
+      const isCatView = state.view.startsWith('cat:');
+      const activeCat = isCatView ? state.view.split(':')[1] : state.tasksCatFilter;
+      let filtered = state.tasks.filter((t) => !t.completed);
+      if (activeCat !== 'all') filtered = filtered.filter((t) => t.category === activeCat);
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        filtered = filtered.filter(
+          (t) =>
+            t.title.toLowerCase().includes(q) ||
+            (t.notes || '').toLowerCase().includes(q) ||
+            (t.subtasks || []).some((s) => s.text.toLowerCase().includes(q))
+        );
+      }
+      const panel = document.getElementById('tasks-table-panel');
+      const countEl = document.getElementById('tasks-result-count');
+      if (panel) panel.innerHTML = renderTasksTableInnerHTML(filtered);
+      if (countEl) countEl.textContent = `${filtered.length} tasks`;
+    }
+
+    function renderTasksTableInnerHTML(list) {
+      if (!list.length) {
+        return `<div class="py-14 px-6 text-center"><p class="text-[15px] font-semibold text-ink">No tasks found</p><p class="text-[13.5px] text-muted mt-1">Try another filter or add a new task above.</p></div>`;
+      }
+
+      const header = `
+        <div class="hidden md:grid md:grid-cols-[2.2fr_1.1fr_0.9fr_0.75fr_1fr] gap-4 px-6 py-3.5 bg-[var(--paper)] border-b border-[var(--line)] text-[11.5px] font-bold uppercase tracking-wider text-muted">
+          <span>Task</span>
+          <span>Area</span>
+          <span>Due Date</span>
+          <span>Priority</span>
+          <span>Progress / Status</span>
+        </div>
+      `;
+
+      const rows = list
+        .map((task) => {
+          const cat = CATEGORIES[task.category] || CATEGORIES.professional;
+          const prio = PRIORITY_PILL[task.priority] || PRIORITY_PILL.medium;
+          const diff = getDaysDiff(task.dueDate);
+          const isOverdue = diff !== null && diff < 0;
+          const subTotal = (task.subtasks || []).length;
+          const subDone = (task.subtasks || []).filter((s) => s.done).length;
+
+          let progressCol = `<span class="text-[13px] font-medium text-muted">${subTotal ? `${subDone}/${subTotal} subtasks` : 'Open'}</span>`;
+          if (task.isGoal) {
+            const target = Math.max(1, Number(task.target) || 5);
+            const current = Math.max(0, Number(task.current) || 0);
+            const pct = Math.min(100, Math.round((current / target) * 100));
+            progressCol = `
+              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden min-w-[48px]">
+                  <div class="h-full rounded-full" style="width:${pct}%; background:${cat.color}"></div>
+                </div>
+                <span class="text-[12.5px] font-semibold text-ink tabular-nums">${current}/${target}</span>
+                <button onclick="stepTaskGoal('${task.id}', -1)" class="w-6 h-6 rounded-md bg-[var(--paper)] border border-[var(--line)] hover:border-[#6561cf] text-ink font-bold text-xs flex items-center justify-center">&minus;</button>
+                <button onclick="stepTaskGoal('${task.id}', 1)" class="w-6 h-6 rounded-md bg-[var(--paper)] border border-[var(--line)] hover:border-[#6561cf] text-ink font-bold text-xs flex items-center justify-center">+</button>
+              </div>
+            `;
+          }
+
+          return `
+            <div onclick="openTaskDrawer('${task.id}')" class="grid grid-cols-1 md:grid-cols-[2.2fr_1.1fr_0.9fr_0.75fr_1fr] gap-2.5 md:gap-4 items-center px-5 md:px-6 py-4 border-b border-[var(--line)] last:border-b-0 hover:bg-[var(--paper)] cursor-pointer transition-colors">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <button onclick="event.stopPropagation(); completeTask('${task.id}')" title="Complete task" class="w-5 h-5 rounded-md border-2 border-slate-300 dark:border-slate-600 hover:border-[#6561cf] hover:bg-[var(--lav)] shrink-0 transition-colors"></button>
+                <span class="text-[15px] font-semibold text-ink truncate">${escapeHTML(task.title)}</span>
+              </div>
+
+              <div class="flex items-center gap-2 text-[13.5px] text-muted pl-8 md:pl-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.color}"></span>
+                <span class="truncate">${cat.label}</span>
+              </div>
+
+              <div class="text-[13.5px] pl-8 md:pl-0 ${isOverdue ? 'text-amber-600 dark:text-amber-400 font-semibold' : diff === 0 ? 'text-[#6561cf] dark:text-[#a8a4ff] font-semibold' : 'text-muted'}">
+                ${formatShortDate(task.dueDate)}
+              </div>
+
+              <div class="pl-8 md:pl-0">
+                <span class="inline-block px-2.5 py-1 rounded-lg text-[12px] font-semibold ${prio.cls}">${prio.label}</span>
+              </div>
+
+              <div class="pl-8 md:pl-0">
+                ${progressCol}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      return header + rows;
+    }
+
     // =========================================================================
-    // 7. BIG PICTURE MILESTONES VIEW
+    // 9. VIEW 3: BIG PICTURE MILESTONES
     // =========================================================================
     function renderMilestonesView() {
-      const container = document.getElementById('main-content');
       const tabs = [
         { key: 'active', label: 'Active' },
         { key: 'planned', label: 'Planned' },
@@ -1328,30 +1722,44 @@
         { key: 'all', label: 'All' },
       ];
 
-      const tabsHtml = `
-        <div class="flex flex-wrap items-center gap-1.5">
+      let list = state.milestones.filter((m) => (state.milestoneFilter === 'all' ? true : m.status === state.milestoneFilter));
+      list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const cardsHtml = list.length
+        ? `<div class="grid grid-cols-1 xl:grid-cols-2 gap-5">${list.map(renderMilestoneCard).join('')}</div>`
+        : `<div class="life-panel rounded-2xl py-14 px-6 text-center"><p class="text-[15px] font-semibold text-ink">No milestones in this view yet.</p><p class="text-[13.5px] text-muted mt-1">Click "+ Add milestone" to map out a major life chapter or goal.</p></div>`;
+
+      document.getElementById('main-content').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-[11.5px] font-bold uppercase tracking-[1.3px] text-muted mb-1.5">LOOKING AHEAD</div>
+            <h1 class="font-display text-[30px] sm:text-[34px] font-extrabold tracking-tight text-ink">Big Picture Milestones</h1>
+            <p class="text-[14.5px] text-muted mt-1">Major life chapters, transitions, and long-term horizons.</p>
+          </div>
+          <button onclick="openMilestoneDrawer()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#6561cf] hover:bg-[#5551bc] text-white text-[14px] font-semibold shadow-sm shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Add milestone
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
           ${tabs
             .map(
               (t) => `
-              <button onclick="state.milestoneFilter='${t.key}'; renderMilestonesView();" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+              <button onclick="state.milestoneFilter='${t.key}'; renderMilestonesView();" class="px-4 py-2 rounded-xl text-[13.5px] font-semibold transition-colors ${
                 state.milestoneFilter === t.key
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-[#6561cf] text-white'
+                  : 'bg-[var(--panel)] border border-[var(--line)] text-muted hover:text-ink'
               }">${t.label}</button>
             `
             )
             .join('')}
         </div>
+
+        ${cardsHtml}
       `;
-
-      let list = state.milestones.filter((m) => (state.milestoneFilter === 'all' ? true : m.status === state.milestoneFilter));
-      list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-
-      const cardsHtml = list.length
-        ? `<div class="grid grid-cols-1 gap-4">${list.map(renderMilestoneCard).join('')}</div>`
-        : renderEmptyCard('No milestones in this view yet.', 'Click "Add Milestone" to map out a major life chapter or goal.');
-
-      container.innerHTML = tabsHtml + cardsHtml;
     }
 
     function renderMilestoneCard(m) {
@@ -1362,141 +1770,90 @@
       const pct = cps.length ? Math.round((doneCount / cps.length) * 100) : m.status === 'achieved' ? 100 : 0;
 
       return `
-        <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4">
-          <!-- Top Row -->
-          <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${cat.pill}">${cat.label}</span>
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${st.badge}">${st.label}</span>
-                ${m.timeframe ? `<span class="text-[11px] font-medium text-slate-400">· ${escapeHTML(m.timeframe)}</span>` : ''}
+        <article class="life-panel rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg text-[12px] font-semibold" style="background:${cat.bgVar}; color:${cat.color}">${cat.label}</span>
+                  <span class="px-2.5 py-1 rounded-lg text-[12px] font-semibold ${st.badge}">${st.label}</span>
+                  ${m.timeframe ? `<span class="text-[12.5px] font-medium text-muted">&middot; ${escapeHTML(m.timeframe)}</span>` : ''}
+                </div>
+                <h3 class="font-display text-[19px] font-bold text-ink leading-snug">${escapeHTML(m.title)}</h3>
+                ${m.notes ? `<p class="text-[14px] text-muted leading-relaxed">${escapeHTML(m.notes)}</p>` : ''}
               </div>
-              <h3 class="text-base font-semibold text-slate-900 dark:text-white leading-snug">${escapeHTML(m.title)}</h3>
-              ${m.notes ? `<p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">${escapeHTML(m.notes)}</p>` : ''}
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${
+                  m.status !== 'achieved'
+                    ? `<button onclick="markMilestoneAchieved('${m.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-[12.5px] font-semibold transition-colors">Mark Achieved</button>`
+                    : `<span class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[12px] font-semibold">★ Achieved</span>`
+                }
+                <button onclick="openMilestoneDrawer('${m.id}')" title="Edit Milestone" class="p-2 rounded-xl text-muted hover:text-ink hover:bg-[var(--paper)] transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${
-                m.status !== 'achieved'
-                  ? `<button onclick="markMilestoneAchieved('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-colors">Mark Achieved</button>`
-                  : `<span class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">★ Achieved${m.achievedAt ? ' · ' + new Date(m.achievedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''}</span>`
-              }
-              <button onclick="openMilestoneDrawer('${m.id}')" title="Edit Milestone" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-                </svg>
-              </button>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[13px] text-muted">
+                <span>${cps.length ? `${doneCount} of ${cps.length} checkpoints` : 'No checkpoints yet'}</span>
+                <span class="font-bold text-ink">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${cat.color}"></div>
+              </div>
             </div>
+
+            ${
+              cps.length
+                ? `<ul class="space-y-2 pt-1">
+                    ${cps
+                      .map(
+                        (cp) => `
+                      <li class="flex items-center gap-3 text-[14px]">
+                        <input type="checkbox" ${cp.done ? 'checked' : ''} onchange="toggleMilestoneCheckpoint('${m.id}', '${cp.id}')" class="w-4 h-4 rounded border-slate-300 text-[#6561cf] focus:ring-[#6561cf]/30 cursor-pointer" />
+                        <span class="${cp.done ? 'line-through text-muted' : 'text-ink'}">${escapeHTML(cp.text)}</span>
+                      </li>
+                    `
+                      )
+                      .join('')}
+                  </ul>`
+                : ''
+            }
           </div>
 
-          <!-- Progress Bar -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-              <span>${cps.length ? `${doneCount} of ${cps.length} checkpoints` : 'No checkpoints yet'}</span>
-              <span class="font-semibold">${pct}%</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full rounded-full ${cat.bar} transition-all duration-300" style="width: ${pct}%"></div>
-            </div>
-          </div>
-
-          <!-- Checkpoints List -->
-          ${
-            cps.length
-              ? `<ul class="space-y-1.5 pt-1">
-                  ${cps
-                    .map(
-                      (cp) => `
-                    <li class="flex items-center gap-2.5 text-xs sm:text-sm">
-                      <input type="checkbox" ${cp.done ? 'checked' : ''} onchange="toggleMilestoneCheckpoint('${m.id}', '${cp.id}')" class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500/30 cursor-pointer" />
-                      <span class="${cp.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${escapeHTML(cp.text)}</span>
-                    </li>
-                  `
-                    )
-                    .join('')}
-                </ul>`
-              : ''
-          }
-
-          <!-- Quick Inline "+ Add checkpoint" -->
-          <form onsubmit="quickAddMilestoneCheckpoint(event, '${m.id}')" class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-            <input type="text" placeholder="+ Add checkpoint..." class="flex-1 bg-transparent text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none" />
-            <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-colors">Add</button>
+          <form onsubmit="quickAddMilestoneCheckpoint(event, '${m.id}')" class="flex items-center gap-2 pt-3 border-t border-[var(--line)]">
+            <input type="text" placeholder="+ Add checkpoint..." class="flex-1 bg-transparent text-[14px] py-1 text-ink placeholder:text-muted/70 focus:outline-none" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] hover:border-[#6561cf] text-[12.5px] font-semibold text-ink transition-colors">Add</button>
           </form>
         </article>
       `;
     }
 
     // =========================================================================
-    // 8. COMPLETED LOG VIEW
+    // 10. VIEW 4: COMPLETED LOG
     // =========================================================================
     function renderCompletedLogView() {
-      const container = document.getElementById('main-content');
       const completedTasks = state.tasks.filter((t) => t.completed);
       const achievedMilestones = state.milestones.filter((m) => m.status === 'achieved');
-
-      // Summary Stats
-      const now = Date.now();
-      const weekAgo = now - 7 * 86400000;
+      const weekAgo = Date.now() - 7 * 86400000;
       const completedThisWeek = completedTasks.filter((t) => (t.completedAt || t.updatedAt || 0) >= weekAgo).length;
 
       const catBreakdownHtml = Object.entries(CATEGORIES)
         .map(([key, cfg]) => {
           const count = completedTasks.filter((t) => t.category === key).length;
           return `
-            <span class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-              <span class="w-2 h-2 rounded-full ${cfg.dot}"></span>
-              ${cfg.label}: <strong class="text-slate-900 dark:text-white">${count}</strong>
+            <span class="inline-flex items-center gap-2 text-[13.5px] text-muted">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${cfg.color}"></span>
+              ${cfg.label}: <strong class="text-ink">${count}</strong>
             </span>
           `;
         })
         .join('');
 
-      const statsHtml = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Completed</p>
-            <p class="text-2xl font-bold text-slate-900 dark:text-white mt-1">${completedTasks.length}</p>
-          </div>
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">This Week</p>
-            <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">${completedThisWeek}</p>
-          </div>
-          <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Achieved Milestones</p>
-            <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">${achievedMilestones.length}</p>
-          </div>
-          <div class="col-span-2 sm:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            ${catBreakdownHtml}
-          </div>
-        </div>
-      `;
-
-      // Filter Chips & Milestone Toggle
-      const filterChips = [{ key: 'all', label: 'All' }, ...Object.entries(CATEGORIES).map(([k, v]) => ({ key: k, label: v.label }))];
-      const filtersHtml = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${filterChips
-              .map(
-                (c) => `
-                <button onclick="state.logCatFilter='${c.key}'; renderCompletedLogView();" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-                  state.logCatFilter === c.key
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                    : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }">${c.label}</button>
-              `
-              )
-              .join('')}
-          </div>
-          <label class="inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
-            <input type="checkbox" ${state.logIncludeMilestones ? 'checked' : ''} onchange="state.logIncludeMilestones=this.checked; renderCompletedLogView();" class="rounded border-slate-300 text-indigo-600" />
-            Include Achieved Milestones
-          </label>
-        </div>
-      `;
-
-      // Build unified chronological entries
       let entries = completedTasks.map((t) => ({
         kind: 'task',
         id: t.id,
@@ -1519,17 +1876,13 @@
         );
       }
 
-      if (state.logCatFilter !== 'all') {
-        entries = entries.filter((e) => e.category === state.logCatFilter);
-      }
-      const q = state.search.trim().toLowerCase();
-      if (q) {
+      if (state.logCatFilter !== 'all') entries = entries.filter((e) => e.category === state.logCatFilter);
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
         entries = entries.filter((e) => e.title.toLowerCase().includes(q) || (e.notes || '').toLowerCase().includes(q));
       }
-
       entries.sort((a, b) => b.timestamp - a.timestamp);
 
-      // Group by date bucket
       const grouped = new Map();
       entries.forEach((entry) => {
         const bucket = getLogDateGroup(entry.timestamp);
@@ -1537,18 +1890,18 @@
         grouped.get(bucket).push(entry);
       });
 
-      let listHtml = '';
+      let groupsHtml = '';
       if (!entries.length) {
-        listHtml = renderEmptyCard('No completed entries match your filter.', 'Check off tasks to build your record of wins.');
+        groupsHtml = `<div class="life-panel rounded-2xl py-14 px-6 text-center"><p class="text-[15px] font-semibold text-ink">No completed entries match your filter.</p><p class="text-[13.5px] text-muted mt-1">Check off tasks to build your record of wins.</p></div>`;
       } else {
         grouped.forEach((items, groupLabel) => {
-          listHtml += `
-            <section class="space-y-2">
+          groupsHtml += `
+            <section class="space-y-3">
               <div class="flex items-center justify-between px-1">
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${groupLabel}</h2>
-                <span class="text-[11px] text-slate-400">${items.length}</span>
+                <h2 class="font-display text-[14px] font-bold uppercase tracking-wider text-muted">${groupLabel}</h2>
+                <span class="text-[12.5px] font-semibold text-muted">${items.length}</span>
               </div>
-              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">
+              <div class="life-panel rounded-2xl divide-y divide-[var(--line)] overflow-hidden">
                 ${items.map(renderLogEntryRow).join('')}
               </div>
             </section>
@@ -1556,7 +1909,63 @@
         });
       }
 
-      container.innerHTML = statsHtml + filtersHtml + listHtml;
+      const filterChips = [{ key: 'all', label: 'All' }, ...Object.entries(CATEGORIES).map(([k, v]) => ({ key: k, label: v.label }))];
+
+      document.getElementById('main-content').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-[11.5px] font-bold uppercase tracking-[1.3px] text-muted mb-1.5">YOUR RECORD OF WINS</div>
+            <h1 class="font-display text-[30px] sm:text-[34px] font-extrabold tracking-tight text-ink">Completed Log</h1>
+            <p class="text-[14.5px] text-muted mt-1">A chronological record of finished tasks and achieved milestones.</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input type="text" value="${escapeHTML(state.search)}" oninput="state.search=this.value; renderCompletedLogView();" placeholder="Search completed log..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--panel)] border border-[var(--line)] text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-[#6561cf]/30" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div class="life-panel rounded-2xl p-5">
+            <p class="text-[12.5px] font-semibold uppercase tracking-wider text-muted">Total Completed</p>
+            <p class="font-display text-[30px] font-extrabold text-ink mt-1">${completedTasks.length}</p>
+          </div>
+          <div class="life-panel rounded-2xl p-5">
+            <p class="text-[12.5px] font-semibold uppercase tracking-wider text-muted">Completed This Week</p>
+            <p class="font-display text-[30px] font-extrabold text-[#24977B] mt-1">${completedThisWeek}</p>
+          </div>
+          <div class="life-panel rounded-2xl p-5">
+            <p class="text-[12.5px] font-semibold uppercase tracking-wider text-muted">Achieved Milestones</p>
+            <p class="font-display text-[30px] font-extrabold text-[#6561cf] dark:text-[#a8a4ff] mt-1">${achievedMilestones.length}</p>
+          </div>
+          <div class="sm:col-span-3 life-panel rounded-2xl px-5 py-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+            ${catBreakdownHtml}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            ${filterChips
+              .map(
+                (c) => `
+                <button onclick="state.logCatFilter='${c.key}'; renderCompletedLogView();" class="px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-colors ${
+                  state.logCatFilter === c.key
+                    ? 'bg-[#6561cf] text-white'
+                    : 'bg-[var(--panel)] border border-[var(--line)] text-muted hover:text-ink'
+                }">${c.label}</button>
+              `
+              )
+              .join('')}
+          </div>
+          <label class="inline-flex items-center gap-2 text-[13.5px] text-muted cursor-pointer">
+            <input type="checkbox" ${state.logIncludeMilestones ? 'checked' : ''} onchange="state.logIncludeMilestones=this.checked; renderCompletedLogView();" class="w-4 h-4 rounded border-slate-300 text-[#6561cf]" />
+            Include Achieved Milestones
+          </label>
+        </div>
+
+        <div class="space-y-6">${groupsHtml}</div>
+      `;
     }
 
     function renderLogEntryRow(entry) {
@@ -1564,33 +1973,33 @@
       const isMilestone = entry.kind === 'milestone';
 
       return `
-        <div class="px-4 py-3.5 flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0">
-            <div class="mt-0.5 w-5 h-5 rounded-full ${isMilestone ? 'bg-indigo-500' : 'bg-emerald-500'} text-white flex items-center justify-center shrink-0">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+        <div class="px-5 sm:px-6 py-4 flex items-start justify-between gap-4">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="mt-0.5 w-6 h-6 rounded-full ${isMilestone ? 'bg-[#6561cf]' : 'bg-[#24977B]'} text-white flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
               </svg>
             </div>
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <p class="text-sm font-medium text-slate-800 dark:text-slate-100">${escapeHTML(entry.title)}</p>
-                ${isMilestone ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">Milestone</span>` : ''}
+                <p class="text-[15px] font-semibold text-ink">${escapeHTML(entry.title)}</p>
+                ${isMilestone ? `<span class="px-2 py-0.5 rounded-md text-[11.5px] font-semibold bg-[var(--lav)] text-[#6561cf] dark:text-[#b4b1ff]">Milestone</span>` : ''}
               </div>
-              ${entry.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(entry.notes)}</p>` : ''}
-              <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-medium ${cat.pill}">${cat.label}</span>
-                <span class="text-[11px] text-slate-400">${formatTimestamp(entry.timestamp)}</span>
+              ${entry.notes ? `<p class="text-[13.5px] text-muted mt-0.5">${escapeHTML(entry.notes)}</p>` : ''}
+              <div class="flex flex-wrap items-center gap-2.5 mt-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-[12px] font-semibold" style="background:${cat.bgVar}; color:${cat.color}">${cat.label}</span>
+                <span class="text-[12.5px] text-muted">${formatTimestamp(entry.timestamp)}</span>
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-2 shrink-0">
             ${
               !isMilestone
-                ? `<button onclick="restoreTask('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors">Restore</button>`
+                ? `<button onclick="restoreTask('${entry.id}')" class="px-3.5 py-1.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] hover:border-[#6561cf] text-[13px] font-semibold text-ink transition-colors">Restore</button>`
                 : ''
             }
-            <button onclick="deleteLogEntry('${entry.kind}', '${entry.id}')" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <button onclick="deleteLogEntry('${entry.kind}', '${entry.id}')" title="Delete" class="p-2 rounded-xl text-muted hover:text-rose-600 hover:bg-[var(--paper)] transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
               </svg>
@@ -1600,60 +2009,9 @@
       `;
     }
 
-    function renderEmptyCard(title, sub) {
-      return `
-        <div class="py-14 px-6 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/30">
-          <p class="text-sm font-medium text-slate-600 dark:text-slate-300">${title}</p>
-          <p class="text-xs text-slate-400 mt-1">${sub}</p>
-        </div>
-      `;
-    }
-
     // =========================================================================
-    // 9. INLINE TASK & MILESTONE ACTIONS
+    // 11. TASK & MILESTONE ACTIONS
     // =========================================================================
-    function toggleQuickAddGoal() {
-      state.qaIsGoal = !state.qaIsGoal;
-      document.getElementById('qa-goal-fields').classList.toggle('hidden', !state.qaIsGoal);
-      const btn = document.getElementById('qa-goal-toggle');
-      btn.className = state.qaIsGoal
-        ? 'px-2.5 py-1 rounded-lg border border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition-colors flex items-center gap-1.5'
-        : 'px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5';
-    }
-
-    function handleQuickAdd(e) {
-      e.preventDefault();
-      const input = document.getElementById('qa-title');
-      const title = input.value.trim();
-      if (!title) return;
-
-      const task = {
-        id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        title,
-        notes: '',
-        category: document.getElementById('qa-category').value,
-        priority: 'medium',
-        dueDate: document.getElementById('qa-date').value,
-        isGoal: state.qaIsGoal,
-        current: 0,
-        target: Math.max(1, Number(document.getElementById('qa-target').value) || 5),
-        unit: document.getElementById('qa-unit').value.trim() || 'steps',
-        subtasks: [],
-        completed: false,
-        completedAt: null,
-        isSample: false,
-        updatedAt: Date.now(),
-      };
-
-      state.tasks.unshift(task);
-      input.value = '';
-      if (state.qaIsGoal) toggleQuickAddGoal();
-
-      saveLocalState();
-      renderAll();
-      showToast('Added to ' + CATEGORIES[task.category].label);
-    }
-
     function completeTask(id) {
       const task = state.tasks.find((t) => t.id === id);
       if (!task) return;
@@ -1750,7 +2108,7 @@
     }
 
     // =========================================================================
-    // 10. TASK DETAIL DRAWER
+    // 12. TASK DETAIL DRAWER
     // =========================================================================
     function openTaskDrawer(id) {
       const task = state.tasks.find((t) => t.id === id);
@@ -1782,8 +2140,8 @@
       const btn = document.getElementById('td-complete-btn');
       btn.textContent = done ? '✓ Completed' : 'Mark Complete';
       btn.className = done
-        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+        ? 'px-3.5 py-2 rounded-xl text-[13.5px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30'
+        : 'px-3.5 py-2 rounded-xl text-[13.5px] font-semibold bg-[var(--paper)] text-ink border border-[var(--line)] hover:border-[#6561cf]';
     }
 
     function toggleDrawerTaskComplete() {
@@ -1810,12 +2168,12 @@
       document.getElementById('td-subtasks-list').innerHTML = state.taskDrawerSubtasks
         .map(
           (st, idx) => `
-          <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-sm">
+          <li class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14px]">
             <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
-              <input type="checkbox" ${st.done ? 'checked' : ''} onchange="state.taskDrawerSubtasks[${idx}].done=this.checked; renderTaskDrawerSubtasks();" class="rounded border-slate-300 text-indigo-600" />
-              <span class="truncate ${st.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHTML(st.text)}</span>
+              <input type="checkbox" ${st.done ? 'checked' : ''} onchange="state.taskDrawerSubtasks[${idx}].done=this.checked; renderTaskDrawerSubtasks();" class="w-4 h-4 rounded border-slate-300 text-[#6561cf]" />
+              <span class="truncate ${st.done ? 'line-through text-muted' : 'text-ink'}">${escapeHTML(st.text)}</span>
             </label>
-            <button type="button" onclick="state.taskDrawerSubtasks.splice(${idx},1); renderTaskDrawerSubtasks();" class="text-slate-400 hover:text-rose-500 px-1">&times;</button>
+            <button type="button" onclick="state.taskDrawerSubtasks.splice(${idx},1); renderTaskDrawerSubtasks();" class="text-muted hover:text-rose-500 px-1 text-lg leading-none">&times;</button>
           </li>
         `
         )
@@ -1847,14 +2205,14 @@
     }
 
     function resetTaskDrawerDelete() {
-      document.getElementById('td-delete-area').innerHTML = `<button onclick="confirmTaskDeletePrompt()" class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">Delete Task</button>`;
+      document.getElementById('td-delete-area').innerHTML = `<button onclick="confirmTaskDeletePrompt()" class="text-[13.5px] font-semibold text-rose-600 dark:text-rose-400 hover:underline">Delete Task</button>`;
     }
 
     function confirmTaskDeletePrompt() {
       document.getElementById('td-delete-area').innerHTML = `
-        <div class="flex items-center gap-2">
-          <button onclick="executeTaskDelete()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold">Confirm Delete</button>
-          <button onclick="resetTaskDrawerDelete()" class="text-xs text-slate-400">Cancel</button>
+        <div class="flex items-center gap-2.5">
+          <button onclick="executeTaskDelete()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[13px] font-semibold">Confirm Delete</button>
+          <button onclick="resetTaskDrawerDelete()" class="text-[13px] text-muted">Cancel</button>
         </div>
       `;
     }
@@ -1870,7 +2228,7 @@
     }
 
     // =========================================================================
-    // 11. MILESTONE DRAWER (ADD / EDIT)
+    // 13. MILESTONE DRAWER
     // =========================================================================
     function openMilestoneDrawer(editId = null) {
       state.activeMilestoneDrawerId = editId;
@@ -1886,7 +2244,7 @@
         document.getElementById('md-timeframe').value = m.timeframe || '';
         document.getElementById('md-notes').value = m.notes || '';
         state.milestoneDrawerCheckpoints = (m.checkpoints || []).map((c) => ({ ...c }));
-        deleteArea.innerHTML = `<button onclick="deleteMilestone('${m.id}')" class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">Delete Milestone</button>`;
+        deleteArea.innerHTML = `<button onclick="deleteMilestone('${m.id}')" class="text-[13.5px] font-semibold text-rose-600 dark:text-rose-400 hover:underline">Delete Milestone</button>`;
       } else {
         document.getElementById('md-heading').textContent = 'New Big Picture Milestone';
         document.getElementById('md-title').value = '';
@@ -1918,12 +2276,12 @@
       document.getElementById('md-cp-list').innerHTML = state.milestoneDrawerCheckpoints
         .map(
           (cp, idx) => `
-          <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-sm">
+          <li class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--paper)] border border-[var(--line)] text-[14px]">
             <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
-              <input type="checkbox" ${cp.done ? 'checked' : ''} onchange="state.milestoneDrawerCheckpoints[${idx}].done=this.checked; renderMilestoneDrawerCheckpoints();" class="rounded border-slate-300 text-indigo-600" />
-              <span class="truncate ${cp.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHTML(cp.text)}</span>
+              <input type="checkbox" ${cp.done ? 'checked' : ''} onchange="state.milestoneDrawerCheckpoints[${idx}].done=this.checked; renderMilestoneDrawerCheckpoints();" class="w-4 h-4 rounded border-slate-300 text-[#6561cf]" />
+              <span class="truncate ${cp.done ? 'line-through text-muted' : 'text-ink'}">${escapeHTML(cp.text)}</span>
             </label>
-            <button type="button" onclick="state.milestoneDrawerCheckpoints.splice(${idx},1); renderMilestoneDrawerCheckpoints();" class="text-slate-400 hover:text-rose-500 px-1">&times;</button>
+            <button type="button" onclick="state.milestoneDrawerCheckpoints.splice(${idx},1); renderMilestoneDrawerCheckpoints();" class="text-muted hover:text-rose-500 px-1 text-lg leading-none">&times;</button>
           </li>
         `
         )
@@ -1977,10 +2335,10 @@
     }
 
     // =========================================================================
-    // 12. PRIVATE GITHUB GIST SYNC & JSON BACKUP
+    // 14. PRIVATE GITHUB GIST SYNC & JSON BACKUP
     // =========================================================================
     function setSyncBadge(status, msg = '') {
-      const colors = { local: 'bg-slate-400', synced: 'bg-emerald-500', syncing: 'bg-amber-400 animate-pulse', error: 'bg-rose-500' };
+      const colors = { local: 'bg-amber-400', synced: 'bg-emerald-500', syncing: 'bg-amber-400 animate-pulse', error: 'bg-rose-500' };
       const labels = { local: 'Local', synced: 'Synced', syncing: 'Syncing...', error: 'Error' };
       document.querySelectorAll('.sync-dot').forEach((el) => (el.className = `sync-dot w-2 h-2 rounded-full ${colors[status]}`));
       document.querySelectorAll('.sync-label').forEach((el) => (el.textContent = labels[status]));
@@ -2015,7 +2373,6 @@
       setSyncBadge('syncing', 'Connecting to GitHub Gist...');
 
       try {
-        // Create new private Gist if no ID exists
         if (!gistId) {
           const res = await fetch('https://api.github.com/gists', {
             method: 'POST',
@@ -2025,7 +2382,7 @@
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              description: 'ClearDay Personal Sync Data (Private)',
+              description: 'Daily Event Tracker Personal Sync Data (Private)',
               public: false,
               files: {
                 'clearday-data.json': {
@@ -2045,7 +2402,6 @@
           return;
         }
 
-        // Pull if mode is 'pull' or 'merge'
         if (mode === 'pull' || mode === 'merge') {
           const getRes = await fetch(`https://api.github.com/gists/${gistId}`, {
             headers: { Authorization: `token ${pat}`, Accept: 'application/vnd.github+json' },
@@ -2065,7 +2421,6 @@
           }
         }
 
-        // Push if mode is 'push' or 'merge'
         if (mode === 'push' || mode === 'merge') {
           const patchRes = await fetch(`https://api.github.com/gists/${gistId}`, {
             method: 'PATCH',
@@ -2137,7 +2492,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `clearday-backup-${getTodayISO()}.json`;
+      a.download = `daily-event-tracker-backup-${getTodayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('JSON backup exported.');
@@ -2167,7 +2522,7 @@
     }
 
     // =========================================================================
-    // 13. UTILITIES (TOAST WITH UNDO & ESCAPE)
+    // 15. UTILITIES (TOAST WITH UNDO & ESCAPE)
     // =========================================================================
     function escapeHTML(str) {
       return String(str)
@@ -2180,10 +2535,10 @@
     function showToast(msg, isError = false, undoFn = null) {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
-      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg border transition-all duration-300 ${
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl text-[13.5px] font-medium shadow-lg border transition-all duration-300 ${
         isError
           ? 'bg-rose-600 text-white border-rose-500'
-          : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-800 dark:border-slate-200'
+          : 'bg-[#20242f] dark:bg-white text-white dark:text-[#20242f] border-slate-700 dark:border-slate-200'
       }`;
       const textSpan = document.createElement('span');
       textSpan.textContent = msg;
@@ -2192,7 +2547,7 @@
       if (undoFn) {
         const btn = document.createElement('button');
         btn.textContent = 'Undo';
-        btn.className = 'font-bold underline underline-offset-2 text-indigo-300 dark:text-indigo-600 hover:opacity-80';
+        btn.className = 'font-bold underline underline-offset-2 text-[#b4b1ff] dark:text-[#6561cf] hover:opacity-80';
         btn.onclick = () => {
           undoFn();
           el.remove();
@@ -2208,13 +2563,12 @@
     }
 
     // =========================================================================
-    // 14. INITIALIZATION
+    // 16. INITIALIZATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       loadLocalState();
 
-      // Sidebar & Mobile Nav clicks
       document.querySelectorAll('.sidebar-item').forEach((btn) => {
         btn.addEventListener('click', () => setView(btn.dataset.view));
       });
@@ -2222,22 +2576,6 @@
         btn.addEventListener('click', () => setView(btn.dataset.mobileView));
       });
 
-      // All Tasks sort dropdown
-      document.getElementById('all-sort-select').addEventListener('change', (e) => {
-        state.allSort = e.target.value;
-        renderTasksView();
-      });
-
-      // Quick-Add form & date chips
-      document.getElementById('quick-add-form').addEventListener('submit', handleQuickAdd);
-      document.querySelectorAll('.qa-date-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const map = { today: 0, tomorrow: 1, '3days': 3, '7days': 7 };
-          document.getElementById('qa-date').value = offsetDateISO(map[btn.dataset.qaDate]);
-        });
-      });
-
-      // Drawer Enter key shortcuts
       document.getElementById('td-subtask-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -2251,15 +2589,13 @@
         }
       });
 
-      // Backdrop click to close overlays
-      ['task-drawer', 'milestone-drawer', 'sync-modal', 'mobile-lists-sheet'].forEach((id) => {
+      ['task-drawer', 'milestone-drawer', 'sync-modal'].forEach((id) => {
         document.getElementById(id).addEventListener('click', (e) => {
           if (e.target.id === id) closeOverlay(id);
         });
       });
 
-      // Initial render & background sync if configured
-      setView('focus');
+      setView('overview');
       if (state.syncConfig.pat && state.syncConfig.gistId) {
         setSyncBadge('synced');
         syncGist('merge', false);
